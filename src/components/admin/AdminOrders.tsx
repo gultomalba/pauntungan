@@ -7,10 +7,13 @@ import { formatRupiah } from "@/lib/products";
 type Row = {
   id: string;
   amount: number;
+  dp_percent: number;
+  dp_amount: number;
+  stage: "dp" | "settlement";
+  paid_amount: number;
   unique_code: number;
   status: string;
   created_at: string;
-  expires_at: string | null;
   proof_path: string | null;
   proof_uploaded_at: string | null;
   profiles: { full_name: string | null; whatsapp: string | null } | null;
@@ -20,11 +23,16 @@ type Row = {
 const tabs = [
   { key: "awaiting_verification", label: "Menunggu verifikasi" },
   { key: "pending", label: "Belum bayar" },
+  { key: "dp_paid", label: "DP terverifikasi" },
   { key: "paid", label: "Lunas" },
   { key: "cancelled", label: "Dibatalkan" },
 ];
 
 const fmt = (s: string) => new Date(s).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+const due = (o: Row) => (o.stage === "dp" ? o.dp_amount : o.amount - o.dp_amount);
+const stageLabel = (o: Row) =>
+  o.stage === "settlement" ? "pelunasan" : o.dp_percent === 100 ? "pembayaran lunas" : `DP ${o.dp_percent}%`;
+const waNumber = (n: string) => n.replace(/\D/g, "").replace(/^0/, "62");
 
 export default function AdminOrders() {
   const [tab, setTab] = useState("awaiting_verification");
@@ -39,7 +47,7 @@ export default function AdminOrders() {
     const { data, error } = await createClient()
       .from("orders")
       .select(
-        "id, amount, unique_code, status, created_at, expires_at, proof_path, proof_uploaded_at, profiles(full_name, whatsapp), groups(products(name))"
+        "id, amount, dp_percent, dp_amount, stage, paid_amount, unique_code, status, created_at, proof_path, proof_uploaded_at, profiles(full_name, whatsapp), groups(products(name))"
       )
       .eq("status", tab)
       .order("created_at", { ascending: false })
@@ -54,30 +62,31 @@ export default function AdminOrders() {
 
   async function showProof(o: Row) {
     if (!o.proof_path) return;
-    const { data, error } = await createClient()
-      .storage.from("payment-proofs")
-      .createSignedUrl(o.proof_path, 300);
+    const { data, error } = await createClient().storage.from("payment-proofs").createSignedUrl(o.proof_path, 300);
     if (error || !data) setError("Gagal membuka bukti pembayaran.");
     else setProofs((p) => ({ ...p, [o.id]: data.signedUrl }));
   }
 
-  async function act(o: Row, kind: "confirm" | "reject") {
-    const total = formatRupiah(o.amount + o.unique_code);
+  async function act(o: Row, kind: "confirm" | "reject" | "settle") {
     let reason = "";
     if (kind === "confirm") {
-      if (!window.confirm(`Pastikan ${total} (tepat, termasuk kode unik) sudah masuk di mutasi rekening/aplikasi merchant. Konfirmasi pembayaran?`)) return;
-    } else {
+      const total = formatRupiah(due(o) + o.unique_code);
+      if (!window.confirm(`Pastikan ${total} (tepat, termasuk kode unik) sudah masuk di mutasi rekening/aplikasi merchant. Konfirmasi ${stageLabel(o)}?`)) return;
+    } else if (kind === "reject") {
       const r = window.prompt("Alasan penolakan (akan dilihat pelanggan):");
       if (r === null) return;
       reason = r;
-    }
+    } else if (!window.confirm(`Tagih sisa ${formatRupiah(o.amount - o.paid_amount)} kepada pelanggan ini?`)) return;
+
     setBusyId(o.id);
     setError(null);
     const supabase = createClient();
     const { error } =
       kind === "confirm"
         ? await supabase.rpc("confirm_payment", { p_order_id: o.id })
-        : await supabase.rpc("reject_payment", { p_order_id: o.id, p_reason: reason });
+        : kind === "reject"
+          ? await supabase.rpc("reject_payment", { p_order_id: o.id, p_reason: reason })
+          : await supabase.rpc("request_settlement", { p_order_id: o.id });
     if (error) setError(error.message);
     await load();
     setBusyId(null);
@@ -116,7 +125,19 @@ export default function AdminOrders() {
                 <p className="font-semibold text-slate-900">{o.groups?.products?.name ?? "Layanan"}</p>
                 <p className="text-sm text-slate-600">
                   {o.profiles?.full_name || "Tanpa nama"}
-                  {o.profiles?.whatsapp ? ` · ${o.profiles.whatsapp}` : ""}
+                  {o.profiles?.whatsapp && (
+                    <>
+                      {" · "}
+                      <a
+                        href={`https://wa.me/${waNumber(o.profiles.whatsapp)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-emerald-700 hover:underline"
+                      >
+                        {o.profiles.whatsapp}
+                      </a>
+                    </>
+                  )}
                 </p>
                 <p className="mt-1 text-xs text-slate-400">
                   #{o.id.slice(0, 8)} · dibuat {fmt(o.created_at)}
@@ -124,9 +145,21 @@ export default function AdminOrders() {
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-slate-500">Nominal yang harus masuk</p>
-                <p className="text-xl font-extrabold text-slate-900">{formatRupiah(o.amount + o.unique_code)}</p>
-                <p className="text-xs text-slate-500">kode unik {o.unique_code}</p>
+                {o.status === "dp_paid" || o.status === "paid" ? (
+                  <>
+                    <p className="text-xs text-slate-500">Harga {formatRupiah(o.amount)}</p>
+                    <p className="text-sm font-bold text-slate-900">Dibayar {formatRupiah(o.paid_amount)}</p>
+                    {o.status === "dp_paid" && (
+                      <p className="text-xs text-slate-500">Sisa {formatRupiah(o.amount - o.paid_amount)}</p>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <p className="text-xs text-slate-500">Harus masuk ({stageLabel(o)})</p>
+                    <p className="text-xl font-extrabold text-slate-900">{formatRupiah(due(o) + o.unique_code)}</p>
+                    <p className="text-xs text-slate-500">kode unik {o.unique_code}</p>
+                  </>
+                )}
               </div>
             </div>
 
@@ -143,26 +176,35 @@ export default function AdminOrders() {
               </div>
             )}
 
-            {(o.status === "awaiting_verification" || o.status === "pending") && (
-              <div className="mt-4 flex gap-3">
+            <div className="mt-4 flex flex-wrap gap-3">
+              {(o.status === "awaiting_verification" || o.status === "pending") && (
                 <button
                   onClick={() => act(o, "confirm")}
                   disabled={busyId === o.id}
                   className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                 >
-                  Konfirmasi lunas
+                  Konfirmasi {stageLabel(o)}
                 </button>
-                {o.status === "awaiting_verification" && (
-                  <button
-                    onClick={() => act(o, "reject")}
-                    disabled={busyId === o.id}
-                    className="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
-                  >
-                    Tolak bukti
-                  </button>
-                )}
-              </div>
-            )}
+              )}
+              {o.status === "awaiting_verification" && (
+                <button
+                  onClick={() => act(o, "reject")}
+                  disabled={busyId === o.id}
+                  className="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                >
+                  Tolak bukti
+                </button>
+              )}
+              {o.status === "dp_paid" && (
+                <button
+                  onClick={() => act(o, "settle")}
+                  disabled={busyId === o.id}
+                  className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                >
+                  Minta pelunasan
+                </button>
+              )}
+            </div>
           </li>
         ))}
       </ul>
