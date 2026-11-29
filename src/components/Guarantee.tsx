@@ -2,8 +2,8 @@ import { ShieldCheck, Undo2, Building2, Headphones } from "lucide-react";
 import { company } from "@/lib/company";
 
 const items = [
-  { icon: ShieldCheck, title: "Dana ditahan sampai grup siap", desc: "Pembayaranmu baru dipakai untuk pengadaan paket setelah kuota grup terpenuhi." },
-  { icon: Undo2, title: "Refund jika gagal", desc: "Jika kuota tidak terpenuhi atau aktivasi gagal dari pihak kami, pembayaranmu dikembalikan sesuai Syarat & Ketentuan." },
+  { icon: ShieldCheck, title: "DP kecil, risiko kecil", desc: "Cukup bayar DP 20% di awal. Sisa dibayar setelah akun benar-benar siap." },
+  { icon: Undo2, title: "Dikembalikan jika akun gagal", desc: "Jika kami gagal menyediakan akun, pembayaranmu dikembalikan penuh." },
   { icon: Building2, title: "Dikelola badan usaha", desc: `Dioperasikan oleh ${company.legalName}, ${company.address}.` },
   { icon: Headphones, title: "Bantuan lewat WhatsApp", desc: "Ada kendala dengan akses atau pembayaran? Hubungi kami lewat WhatsApp." },
 ];

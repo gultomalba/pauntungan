@@ -1,10 +1,10 @@
 import { ListChecks, Wallet, Users, KeyRound } from "lucide-react";
 
 const steps = [
-  { icon: ListChecks, title: "Pilih layanan & paket", desc: "Pilih layanan, lalu tentukan paket dan grup yang masih dibuka. Harga yang tampil adalah bagian per orang." },
-  { icon: Wallet, title: "Pesan & bayar bagianmu", desc: "Bayar lewat QRIS atau Virtual Account. Pesananmu tercatat dan dana ditahan sampai grup siap diaktifkan." },
-  { icon: Users, title: "Grup terisi, paket dibeli", desc: "Begitu kuota grup terpenuhi, kami membeli paket langganan dan mengaktifkan grupnya." },
-  { icon: KeyRound, title: "Akses dikirim", desc: "Akses akun dikirim ke email dan dashboard kamu. Menjelang jatuh tempo, kamu menerima tagihan perpanjangan." },
+  { icon: ListChecks, title: "Pilih layanan", desc: "Pilih layanan yang kamu mau dari katalog. Harga yang tampil adalah bagian per orang." },
+  { icon: Wallet, title: "Bayar DP atau lunas", desc: "Pilih DP 20% atau bayar lunas lewat QRIS, lalu unggah bukti. Pembayaranmu kami verifikasi manual." },
+  { icon: Users, title: "Akun disiapkan", desc: "Kami menyiapkan akun langgananmu. Pelanggan DP melunasi sisa 80% saat akun siap." },
+  { icon: KeyRound, title: "Akses dikirim", desc: "Setelah lunas, akses akun dikirim ke kamu. Menjelang jatuh tempo, kamu menerima tagihan perpanjangan." },
 ];
 
 export default function HowItWorks() {

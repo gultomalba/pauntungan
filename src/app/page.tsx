@@ -1,6 +1,9 @@
 import Header from "@/components/Header";
 import ProductCatalog from "@/components/ProductCatalog";
 import HowItWorks from "@/components/HowItWorks";
+import GroupTable from "@/components/GroupTable";
+import JoinWhatsApp from "@/components/JoinWhatsApp";
+import GroupExplain from "@/components/GroupExplain";
 import Guarantee from "@/components/Guarantee";
 import Footer from "@/components/Footer";
 
@@ -15,8 +18,7 @@ export default function Home() {
               Patungan langganan premium, bayar bagianmu saja
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-slate-600">
-              Pilih layanan, pesan kursimu, dan bayar lewat QRIS atau Virtual Account.
-              Akses dikirim setelah grup terisi dan diaktifkan.
+              Pilih layanan, pesan kursimu, dan bayar DP 20% atau lunas lewat QRIS. Akses dikirim setelah akun siap.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <a href="#katalog" className="rounded-lg bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700">
@@ -31,6 +33,9 @@ export default function Home() {
 
         <ProductCatalog />
         <HowItWorks />
+        <GroupTable />
+        <JoinWhatsApp />
+        <GroupExplain />
         <Guarantee />
       </main>
       <Footer />
