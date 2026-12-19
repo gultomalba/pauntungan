@@ -9,14 +9,21 @@ import ProductLogo from "@/components/ProductLogo";
 
 const PAGE_SIZE = 24;
 
-export default function ProductCatalog() {
+export default function ProductCatalog({ initialQuery = "" }: { initialQuery?: string }) {
   const [items, setItems] = useState<Product[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
-  const [search, setSearch] = useState("");
+  const [query, setQuery] = useState(initialQuery);
+  const [search, setSearch] = useState(initialQuery.trim());
   const [page, setPage] = useState(1);
+
+  // kata kunci dari pencarian header (?q=...) menggantikan isi kotak cari katalog
+  const [prevInitialQuery, setPrevInitialQuery] = useState(initialQuery);
+  if (prevInitialQuery !== initialQuery) {
+    setPrevInitialQuery(initialQuery);
+    setQuery(initialQuery);
+  }
 
   // tunda pencarian 300 ms supaya tidak query di setiap ketikan
   useEffect(() => {

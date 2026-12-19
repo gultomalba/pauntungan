@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Header from "@/components/Header";
 import ProductCatalog from "@/components/ProductCatalog";
 import HowItWorks from "@/components/HowItWorks";
@@ -7,7 +8,20 @@ import GroupExplain from "@/components/GroupExplain";
 import Guarantee from "@/components/Guarantee";
 import Footer from "@/components/Footer";
 
-export default function Home() {
+async function CatalogWithQuery({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string | string[] }>;
+}) {
+  const { q } = await searchParams;
+  return <ProductCatalog initialQuery={typeof q === "string" ? q : ""} />;
+}
+
+export default function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string | string[] }>;
+}) {
   return (
     <div className="min-h-screen bg-slate-50">
       <Header />
@@ -31,7 +45,15 @@ export default function Home() {
           </div>
         </section>
 
-        <ProductCatalog />
+        <Suspense
+          fallback={
+            <section id="katalog" className="mx-auto max-w-6xl px-4 py-12">
+              <p className="mt-10 text-center text-slate-500">Memuat layanan...</p>
+            </section>
+          }
+        >
+          <CatalogWithQuery searchParams={searchParams} />
+        </Suspense>
         <HowItWorks />
         <GroupTable />
         <JoinWhatsApp />
