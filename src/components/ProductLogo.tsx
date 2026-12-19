@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { tileFor } from "@/lib/products";
+import { autoLogoUrl } from "@/lib/brandLogos";
 
 export default function ProductLogo({
   name,
@@ -12,21 +13,40 @@ export default function ProductLogo({
   logoUrl: string | null;
   size?: "sm" | "lg";
 }) {
-  const [failed, setFailed] = useState(false);
-  const box = size === "lg" ? "h-56 rounded-2xl text-7xl" : "h-24 rounded-lg text-3xl";
-  const valid = !!logoUrl && logoUrl.startsWith("https://") && !failed;
+  const manual = logoUrl && logoUrl.startsWith("https://") ? logoUrl : null;
+  const auto = autoLogoUrl(name);
+  // urutan tampil: logo manual dari logo_url, lalu logo otomatis merek,
+  // terakhir kotak inisial
+  const sources = [manual, auto].filter((s): s is string => !!s);
+  const [stage, setStage] = useState(0);
+  const [prevKey, setPrevKey] = useState(name + "|" + (logoUrl ?? ""));
+  const key = name + "|" + (logoUrl ?? "");
+  if (prevKey !== key) {
+    setPrevKey(key);
+    setStage(0);
+  }
 
-  if (valid) {
+  const box = size === "lg" ? "h-56 rounded-2xl text-7xl" : "h-24 rounded-lg text-3xl";
+  const src = sources[stage];
+
+  if (src) {
+    const isAuto = src === auto && src !== manual;
     return (
       <div className={`flex items-center justify-center bg-slate-50 p-4 ${box}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={logoUrl!}
+          src={src}
           alt={name}
           loading="lazy"
           referrerPolicy="no-referrer"
-          onError={() => setFailed(true)}
-          className="max-h-full max-w-full object-contain"
+          onError={() => setStage(stage + 1)}
+          className={
+            isAuto
+              ? size === "lg"
+                ? "h-32 w-32 object-contain"
+                : "h-16 w-16 object-contain"
+              : "max-h-full max-w-full object-contain"
+          }
         />
       </div>
     );
