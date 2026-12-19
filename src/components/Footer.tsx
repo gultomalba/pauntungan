@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Mail, MapPin, MessageCircle } from "lucide-react";
 import { company, waLink } from "@/lib/company";
 
@@ -31,6 +32,14 @@ export default function Footer() {
               pa<span className="text-emerald-400">(un)</span>tungan
             </p>
             <p className="mt-2 max-w-sm">Patungan langganan digital, pesan dulu, bayar bagianmu saja.</p>
+            <p className="mt-4 flex gap-4">
+              <Link href="/syarat-ketentuan" className="hover:text-white">
+                Syarat &amp; Ketentuan
+              </Link>
+              <Link href="/privasi" className="hover:text-white">
+                Kebijakan Privasi
+              </Link>
+            </p>
           </div>
           <div className="space-y-2">
             <p className="font-semibold text-white">{company.legalName}</p>

@@ -153,10 +153,26 @@ export default function ProductDetail({ slug }: { slug: string }) {
           </ul>
         </div>
 
-        <label className="mt-3 flex items-start gap-2 text-sm text-slate-700">
-          <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-1" />
-          <span>Saya sudah membaca dan menyetujui ketentuan pembayaran di atas.</span>
-        </label>
+        <div className="mt-3 flex items-start gap-2 text-sm text-slate-700">
+          <input
+            id="setuju-ketentuan"
+            type="checkbox"
+            checked={terms}
+            onChange={(e) => setTerms(e.target.checked)}
+            className="mt-1"
+          />
+          <label htmlFor="setuju-ketentuan">
+            Saya sudah membaca dan menyetujui{" "}
+            <Link href="/syarat-ketentuan" target="_blank" className="font-semibold text-emerald-700 hover:underline">
+              Syarat &amp; Ketentuan
+            </Link>{" "}
+            dan{" "}
+            <Link href="/privasi" target="_blank" className="font-semibold text-emerald-700 hover:underline">
+              Kebijakan Privasi
+            </Link>
+            , termasuk ketentuan pembayaran di atas.
+          </label>
+        </div>
 
         <button
           onClick={handleOrder}

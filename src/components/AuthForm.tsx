@@ -99,6 +99,20 @@ export default function AuthForm({ mode }: { mode: "masuk" | "daftar" }) {
         </button>
       </form>
 
+      {isRegister && (
+        <p className="mt-3 text-center text-xs text-slate-500">
+          Dengan mendaftar, kamu menyetujui{" "}
+          <Link href="/syarat-ketentuan" target="_blank" className="font-semibold text-emerald-700 hover:underline">
+            Syarat &amp; Ketentuan
+          </Link>{" "}
+          dan{" "}
+          <Link href="/privasi" target="_blank" className="font-semibold text-emerald-700 hover:underline">
+            Kebijakan Privasi
+          </Link>{" "}
+          kami.
+        </p>
+      )}
+
       <p className="mt-4 text-center text-sm text-slate-500">
         {isRegister ? "Sudah punya akun? " : "Belum punya akun? "}
         <Link href={isRegister ? "/masuk" : "/daftar"} className="font-semibold text-emerald-700 hover:underline">
