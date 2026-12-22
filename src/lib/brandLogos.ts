@@ -1,5 +1,5 @@
 // Logo otomatis dari favicon domain resmi merek, berdasarkan kata kunci pada
-// nama produk. Dipakai bila kolom products.logo_url kosong; logo_url manual
+// nama produk. Dipakai bila kolom products.image_url kosong; image_url manual
 // selalu menang. Urutan penting: kata kunci yang lebih spesifik di atas.
 // Tambahkan baris baru di sini untuk memperluas cakupan merek.
 const BRAND_DOMAINS: [keyword: string, domain: string][] = [

@@ -2,10 +2,10 @@ export type Product = {
   id: string;
   slug: string;
   name: string;
-  price_per_seat: number;
+  price: number;
   period: "bulan" | "tahun";
   badge: string | null;
-  logo_url: string | null;
+  image_url: string | null;
 };
 
 export const formatRupiah = (n: number) => "Rp " + n.toLocaleString("id-ID");
