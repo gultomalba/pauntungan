@@ -15,7 +15,7 @@ export default function ProductLogo({
 }) {
   const manual = logoUrl && logoUrl.startsWith("https://") ? logoUrl : null;
   const auto = autoLogoUrl(name);
-  // urutan tampil: logo manual dari image_url, lalu logo otomatis merek,
+  // urutan tampil: logo manual dari logo_url, lalu logo otomatis merek,
   // terakhir kotak inisial
   const sources = [manual, auto].filter((s): s is string => !!s);
   const [stage, setStage] = useState(0);

@@ -11,9 +11,9 @@ type Detail = {
   id: string;
   name: string;
   description: string | null;
-  price: number;
+  price_per_seat: number;
   period: "bulan" | "tahun";
-  image_url: string | null;
+  logo_url: string | null;
 };
 type Group = { id: string; seats_total: number };
 
@@ -32,7 +32,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
     (async () => {
       const { data: p } = await supabase
         .from("products")
-        .select("id, name, description, price, period, image_url")
+        .select("id, name, description, price_per_seat, period, logo_url")
         .eq("slug", slug)
         .eq("is_active", true)
         .maybeSingle();
@@ -92,7 +92,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
     );
   }
 
-  const price = product.price;
+  const price = product.price_per_seat;
   const dp = Math.ceil((price * 20) / 100);
   const per = product.period === "tahun" ? "tahun" : "bulan";
   const optionClass = (active: boolean) =>
@@ -100,7 +100,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
 
   return (
     <div className="grid gap-8 md:grid-cols-2">
-      <ProductLogo name={product.name} logoUrl={product.image_url} size="lg" />
+      <ProductLogo name={product.name} logoUrl={product.logo_url} size="lg" />
 
       <div>
         <Link href="/#katalog" className="text-sm text-slate-500 hover:text-emerald-700">

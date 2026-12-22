@@ -42,10 +42,9 @@ export default function ProductCatalog({ initialQuery = "" }: { initialQuery?: s
       const from = (page - 1) * PAGE_SIZE;
       let q = createClient()
         .from("products")
-        .select("id, slug, name, price, period, badge, image_url", { count: "exact" })
+        .select("id, slug, name, price_per_seat, period, badge, logo_url", { count: "exact" })
         .eq("is_active", true)
-        .order("badge", { ascending: false, nullsFirst: false })
-        .order("sort_order")
+        .order("is_popular", { ascending: false })
         .order("name")
         .range(from, from + PAGE_SIZE - 1);
       if (search) q = q.ilike("name", `%${search.replace(/[%_\\]/g, " ")}%`);
@@ -100,11 +99,11 @@ export default function ProductCatalog({ initialQuery = "" }: { initialQuery?: s
                     Populer
                   </span>
                 )}
-                <ProductLogo name={p.name} logoUrl={p.image_url} />
+                <ProductLogo name={p.name} logoUrl={p.logo_url} />
               </div>
               <p className="mt-3 truncate text-sm font-medium text-slate-800">{p.name}</p>
               <p className="text-sm font-bold text-slate-900">
-                {formatRupiah(p.price)}
+                {formatRupiah(p.price_per_seat)}
                 <span className="text-xs font-normal text-slate-500"> /{p.period === "tahun" ? "Tahun" : "Bulan"}</span>
               </p>
             </Link>
