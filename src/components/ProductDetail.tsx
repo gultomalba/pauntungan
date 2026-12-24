@@ -117,35 +117,8 @@ export default function ProductDetail({ slug }: { slug: string }) {
 
   return (
     <div className="grid gap-8 md:grid-cols-2">
-      <ProductLogo name={product.name} logoUrl={product.logo_url} size="lg" />
-
       <div>
-        <Link href="/#katalog" className="text-sm text-slate-500 hover:text-emerald-700">
-          &larr; Semua layanan
-        </Link>
-        <h1 className="mt-2 text-2xl font-extrabold text-slate-900">{product.name}</h1>
-        <p className="mt-2 text-3xl font-extrabold text-slate-900">
-          {formatRupiah(price)}
-          <span className="text-base font-normal text-slate-500"> /{per} per orang</span>
-        </p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {group && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">
-              <Users className="h-4 w-4" aria-hidden />
-              Untuk {group.seats_total} user
-            </span>
-          )}
-          {product.delivery_type && DELIVERY_LABELS[product.delivery_type] && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">
-              <KeyRound className="h-4 w-4" aria-hidden />
-              {DELIVERY_LABELS[product.delivery_type]}
-            </span>
-          )}
-        </div>
-
-        <p className="mt-4 text-sm text-slate-600">
-          {product.description ?? getProductDescription(slug, product.name)}
-        </p>
+        <ProductLogo name={product.name} logoUrl={product.logo_url} size="lg" />
 
       <section className="mt-5 rounded-xl border border-slate-200 bg-white p-4">
         <h2 className="text-lg font-extrabold text-slate-900">Informasi Produk</h2>
@@ -182,6 +155,36 @@ export default function ProductDetail({ slug }: { slug: string }) {
           ))}
         </ul>
       </section>
+      </div>
+
+      <div>
+        <Link href="/#katalog" className="text-sm text-slate-500 hover:text-emerald-700">
+          &larr; Semua layanan
+        </Link>
+        <h1 className="mt-2 text-2xl font-extrabold text-slate-900">{product.name}</h1>
+        <p className="mt-2 text-3xl font-extrabold text-slate-900">
+          {formatRupiah(price)}
+          <span className="text-base font-normal text-slate-500"> /{per} per orang</span>
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {group && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">
+              <Users className="h-4 w-4" aria-hidden />
+              Untuk {group.seats_total} user
+            </span>
+          )}
+          {product.delivery_type && DELIVERY_LABELS[product.delivery_type] && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">
+              <KeyRound className="h-4 w-4" aria-hidden />
+              {DELIVERY_LABELS[product.delivery_type]}
+            </span>
+          )}
+        </div>
+
+        <p className="mt-4 text-sm text-slate-600">
+          {product.description ?? getProductDescription(slug, product.name)}
+        </p>
+
 
         <fieldset className="mt-5 space-y-2">
           <legend className="text-sm font-semibold text-slate-800">Pilih cara bayar</legend>
