@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { formatRupiah } from "@/lib/products";
+import { getProductDescription } from "@/lib/productDescriptions";
 import ProductLogo from "@/components/ProductLogo";
 
 type Detail = {
@@ -118,8 +119,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
         )}
 
         <p className="mt-4 text-sm text-slate-600">
-          {product.description ??
-            "Patungan langganan. Pesan kursimu, bayar bagianmu, dan akses dikirim setelah akun siap."}
+          {product.description ?? getProductDescription(slug, product.name)}
         </p>
 
         <fieldset className="mt-5 space-y-2">
