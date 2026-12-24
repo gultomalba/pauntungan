@@ -157,7 +157,7 @@ export default function PaymentView({ orderId }: { orderId: string }) {
   };
   const contextCard = (
     <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5">
-      <p className="text-center text-base font-extrabold text-slate-800">Ringkasan pesanan</p>
+      <p className="-mx-5 -mt-5 rounded-t-xl bg-emerald-600 px-5 py-3 text-center text-base font-extrabold text-white">Ringkasan pesanan</p>
       <dl className="mt-3 grid gap-3 text-center text-sm sm:grid-cols-2">
         <div><dt className="text-slate-500">Produk</dt><dd className="font-semibold text-slate-900">{name}</dd></div>
         <div><dt className="text-slate-500">Nomor pesanan</dt><dd className="font-semibold text-slate-900">#{order.id.slice(0, 8)}</dd></div>
