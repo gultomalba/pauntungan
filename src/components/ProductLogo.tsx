@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { tileFor } from "@/lib/products";
-import { autoLogoUrl } from "@/lib/brandLogos";
+import { adobeTile, autoLogoUrl } from "@/lib/brandLogos";
 
 export default function ProductLogo({
   name,
@@ -33,6 +33,29 @@ export default function ProductLogo({
         ? "h-40 rounded-xl text-5xl"
         : "h-24 rounded-lg text-3xl";
   const src = sources[stage];
+
+  // Produk Adobe: kotak singkatan khas tiap aplikasi (Ae, Pr, Ps, ...)
+  // menggantikan favicon adobe.com yang sama untuk semua. Logo manual
+  // dari logo_url tetap menang.
+  const adobe = manual ? null : adobeTile(name);
+  if (adobe) {
+    const tile =
+      size === "lg"
+        ? "h-32 w-32 rounded-2xl text-6xl"
+        : size === "md"
+          ? "h-24 w-24 rounded-xl text-4xl"
+          : "h-16 w-16 rounded-lg text-2xl";
+    return (
+      <div className={`flex items-center justify-center bg-slate-50 p-4 ${box}`}>
+        <span
+          aria-label={name}
+          className={`flex items-center justify-center font-extrabold ${tile} ${adobe.className}`}
+        >
+          {adobe.abbr}
+        </span>
+      </div>
+    );
+  }
 
   if (src) {
     const isAuto = src === auto && src !== manual;

@@ -140,3 +140,51 @@ export function autoLogoUrl(name: string): string | null {
   }
   return null;
 }
+
+// Produk Adobe semuanya berbagi favicon adobe.com yang sama, jadi tampilannya
+// tidak bisa dibedakan. Untuk produk Adobe dipakai kotak singkatan dua huruf
+// dengan warna khas masing-masing aplikasi, mirip ikon aslinya.
+const ADOBE_TILES: [keyword: string, abbr: string, className: string][] = [
+  ["after effects", "Ae", "bg-[#00005b] text-[#9999ff]"],
+  ["premiere pro", "Pr", "bg-[#00005b] text-[#ea77ff]"],
+  ["premiere rush", "Ru", "bg-[#00005b] text-[#ea77ff]"],
+  ["photoshop", "Ps", "bg-[#001e36] text-[#31a8ff]"],
+  ["illustrator", "Ai", "bg-[#330000] text-[#ff9a00]"],
+  ["lightroom", "Lr", "bg-[#001e36] text-[#31a8ff]"],
+  ["audition", "Au", "bg-[#00231c] text-[#00e4bb]"],
+  ["indesign", "Id", "bg-[#49021f] text-[#ff3366]"],
+  ["incopy", "Ic", "bg-[#49021f] text-[#ff3366]"],
+  ["acrobat", "Ac", "bg-[#3b0000] text-[#ff5c5c]"],
+  ["firefly", "Ff", "bg-gradient-to-br from-[#d92b7f] via-[#f26522] to-[#fbb040] text-white"],
+  ["creative cloud", "Cc", "bg-[#001e36] text-[#31a8ff]"],
+  ["photography", "Ph", "bg-[#001e36] text-[#31a8ff]"],
+  ["substance", "Sb", "bg-[#1b3a2a] text-[#7ee787]"],
+  ["dreamweaver", "Dw", "bg-[#00231c] text-[#00e4bb]"],
+  ["animate", "An", "bg-[#00005b] text-[#9999ff]"],
+  ["character animator", "Ch", "bg-[#00005b] text-[#ea77ff]"],
+  ["media encoder", "Me", "bg-[#00005b] text-[#9999ff]"],
+  ["bridge", "Br", "bg-[#3b1d00] text-[#ffb340]"],
+  ["fresco", "Fr", "bg-[#001e36] text-[#31a8ff]"],
+  ["express", "Ex", "bg-[#3b0000] text-[#ff5c5c]"],
+  ["xd", "Xd", "bg-[#470137] text-[#ff61f6]"],
+];
+
+export function adobeTile(
+  name: string,
+): { abbr: string; className: string } | null {
+  const n = name.trim().toLowerCase();
+  if (!n.startsWith("adobe")) return null;
+  for (const [keyword, abbr, className] of ADOBE_TILES) {
+    if (n.includes(keyword)) return { abbr, className };
+  }
+  // Adobe lain yang belum terdaftar: singkatan dari kata setelah "Adobe"
+  const rest = name.trim().slice("adobe".length).trim();
+  const words = rest.split(/\s+/).filter(Boolean);
+  const abbr =
+    words.length >= 2
+      ? words[0].charAt(0).toUpperCase() + words[1].charAt(0).toLowerCase()
+      : words.length === 1
+        ? words[0].charAt(0).toUpperCase() + (words[0].charAt(1) || "").toLowerCase()
+        : "Ad";
+  return { abbr, className: "bg-[#fa0f00] text-white" };
+}

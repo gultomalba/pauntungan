@@ -8,7 +8,15 @@ import { formatRupiah } from "@/lib/products";
 import { getProductDescription } from "@/lib/productDescriptions";
 import { getProductBenefits } from "@/lib/productBenefits";
 import { company, waLink } from "@/lib/company";
-import { Check, ChevronDown, Flame, KeyRound, Users } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  Flame,
+  KeyRound,
+  MessageCircle,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 import ProductLogo from "@/components/ProductLogo";
 
 const DELIVERY_LABELS: Record<string, string> = {
@@ -219,7 +227,8 @@ export default function ProductDetail({ slug }: { slug: string }) {
 
   return (
     <div>
-      <section className="flex flex-col gap-5 rounded-xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center">
+      <section className="flex flex-col gap-5 rounded-xl border border-slate-200 bg-white p-5 lg:flex-row lg:items-center">
+        <div className="flex min-w-0 flex-1 flex-col gap-5 sm:flex-row sm:items-center">
         <div className="w-40 shrink-0">
           <ProductLogo
             name={product.name}
@@ -264,6 +273,34 @@ export default function ProductDetail({ slug }: { slug: string }) {
             {product.description ?? getProductDescription(slug, product.name)}
           </p>
         </div>
+        </div>
+        <aside className="w-full shrink-0 rounded-xl border border-emerald-100 bg-emerald-50/70 p-4 lg:w-72">
+          <ul className="space-y-3 text-sm font-medium text-slate-700">
+            <li className="flex items-start gap-2.5">
+              <ShieldCheck
+                className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600"
+                aria-hidden
+              />
+              <span>Refund penuh jika akun gagal disediakan</span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <KeyRound
+                className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600"
+                aria-hidden
+              />
+              <span>
+                Akses dikirim di situs setelah pembayaran terverifikasi
+              </span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <MessageCircle
+                className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600"
+                aria-hidden
+              />
+              <span>Bantuan admin via WhatsApp</span>
+            </li>
+          </ul>
+        </aside>
       </section>
 
       <div className="mt-8 grid gap-8 md:grid-cols-2">
@@ -313,7 +350,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
           </ul>
         </section>
 
-        <div>
+        <section className="rounded-xl border border-slate-200 bg-white p-4">
           <fieldset className="space-y-2">
             <legend className="text-sm font-semibold text-slate-800">
               Pilih cara bayar
@@ -409,7 +446,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
           <button
             onClick={handleOrder}
             disabled={busy || !group || !terms}
-            className="mt-4 w-full rounded-lg bg-emerald-600 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+            className="mt-4 w-full rounded-lg bg-emerald-600 py-3 font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:hover:bg-slate-200"
           >
             {busy
               ? "Memproses..."
@@ -423,7 +460,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
               {message}
             </p>
           )}
-        </div>
+        </section>
       </div>
 
       {related.length > 0 && (

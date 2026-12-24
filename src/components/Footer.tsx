@@ -26,13 +26,16 @@ export default function Footer() {
       </section>
 
       <footer className="bg-slate-900 py-10 text-sm text-slate-300">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 md:grid-cols-2">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 md:grid-cols-[1.4fr_1fr_1.6fr] md:gap-10">
           <div>
             <p className="text-lg font-extrabold text-white">
               pa<span className="text-emerald-400">(un)</span>tungan
             </p>
             <p className="mt-2 max-w-sm">Patungan langganan digital, pesan dulu, bayar bagianmu saja.</p>
-            <p className="mt-4 flex gap-4">
+          </div>
+          <div>
+            <p className="font-semibold text-white">Tautan</p>
+            <p className="mt-3 flex flex-col items-start gap-2">
               <Link href="/syarat-ketentuan" className="hover:text-white">
                 Syarat &amp; Ketentuan
               </Link>
