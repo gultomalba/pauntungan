@@ -38,6 +38,8 @@ export default function AdminAccessPanel({ orderId, status, productName, custome
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [delivered, setDelivered] = useState(false);
+  const [confirmReplace, setConfirmReplace] = useState(false);
+  const [revoking, setRevoking] = useState<string | null>(null);
 
   // Isi form
   const [deliveryType, setDeliveryType] = useState<DeliveryType>("manual");
@@ -130,13 +132,11 @@ export default function AdminAccessPanel({ orderId, status, productName, custome
       setError(problem);
       return;
     }
-    if (
-      info?.group_access_active &&
-      !window.confirm(
-        "Grup ini sudah punya akses aktif. Menyimpan form ini akan menggantinya untuk semua pelanggan di grup yang sama. Lanjutkan?"
-      )
-    )
+    if (info?.group_access_active && !confirmReplace) {
+      setConfirmReplace(true);
       return;
+    }
+    setConfirmReplace(false);
     setBusy(true);
     setError(null);
     const supabase = createClient();
@@ -178,8 +178,9 @@ export default function AdminAccessPanel({ orderId, status, productName, custome
   }
 
   async function revoke() {
-    const reason = window.prompt("Alasan pencabutan akses (akan dilihat pelanggan):");
-    if (reason === null) return;
+    const reason = (revoking ?? "").trim();
+    if (!reason) return;
+    setRevoking(null);
     setBusy(true);
     setError(null);
     const { error } = await createClient().rpc("admin_revoke_access", {
@@ -223,7 +224,7 @@ export default function AdminAccessPanel({ orderId, status, productName, custome
         )}
         {grantActive && (
           <button
-            onClick={revoke}
+            onClick={() => setRevoking("")}
             disabled={busy}
             className="text-sm font-semibold text-red-600 hover:underline disabled:opacity-50"
           >
@@ -231,6 +232,22 @@ export default function AdminAccessPanel({ orderId, status, productName, custome
           </button>
         )}
       </div>
+
+      {revoking !== null && (
+        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          <label className="flex flex-wrap items-center gap-2">
+            Alasan pencabutan akses (akan dilihat pelanggan):
+            <input
+              value={revoking}
+              onChange={(e) => setRevoking(e.target.value)}
+              autoFocus
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+            />
+          </label>
+          <button onClick={revoke} disabled={busy || !revoking.trim()} className="rounded-lg bg-emerald-600 px-3 py-1 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">Ya</button>
+          <button onClick={() => setRevoking(null)} className="rounded-lg border border-slate-300 bg-white px-3 py-1 font-semibold text-slate-700 hover:border-slate-400">Batal</button>
+        </div>
+      )}
 
       {loadError && <p className="mt-2 text-sm text-amber-700">{loadError}</p>}
 
@@ -361,6 +378,14 @@ export default function AdminAccessPanel({ orderId, status, productName, custome
           </p>
 
           {error && <p className="mt-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+
+          {confirmReplace && (
+            <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              <span>Grup ini sudah punya akses aktif. Menyimpan form ini akan menggantinya untuk semua pelanggan di grup yang sama. Lanjutkan? Yakin?</span>
+              <button onClick={saveAndMaybeDeliver} disabled={busy} className="rounded-lg bg-emerald-600 px-3 py-1 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">Ya</button>
+              <button onClick={() => setConfirmReplace(false)} className="rounded-lg border border-slate-300 bg-white px-3 py-1 font-semibold text-slate-700 hover:border-slate-400">Batal</button>
+            </div>
+          )}
 
           <button
             onClick={saveAndMaybeDeliver}

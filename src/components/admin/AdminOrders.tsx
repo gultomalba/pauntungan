@@ -40,6 +40,8 @@ export default function AdminOrders() {
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [proofs, setProofs] = useState<Record<string, string>>({});
+  const [confirming, setConfirming] = useState<{ id: string; kind: "confirm" | "settle" } | null>(null);
+  const [rejecting, setRejecting] = useState<{ id: string; reason: string } | null>(null);
 
   const load = useCallback(async () => {
     setRows(null);
@@ -67,16 +69,16 @@ export default function AdminOrders() {
     else setProofs((p) => ({ ...p, [o.id]: data.signedUrl }));
   }
 
-  async function act(o: Row, kind: "confirm" | "reject" | "settle") {
-    let reason = "";
-    if (kind === "confirm") {
-      const total = formatRupiah(due(o) + o.unique_code);
-      if (!window.confirm(`Pastikan ${total} (tepat, termasuk kode unik) sudah masuk di mutasi rekening/aplikasi merchant. Konfirmasi ${stageLabel(o)}?`)) return;
-    } else if (kind === "reject") {
-      const r = window.prompt("Alasan penolakan (akan dilihat pelanggan):");
-      if (r === null) return;
-      reason = r;
-    } else if (!window.confirm(`Tagih sisa ${formatRupiah(o.amount - o.paid_amount)} kepada pelanggan ini?`)) return;
+  function confirmMessage(o: Row, kind: "confirm" | "settle") {
+    return kind === "confirm"
+      ? `Pastikan ${formatRupiah(due(o) + o.unique_code)} (tepat, termasuk kode unik) sudah masuk di mutasi rekening/aplikasi merchant. Konfirmasi ${stageLabel(o)}?`
+      : `Tagih sisa ${formatRupiah(o.amount - o.paid_amount)} kepada pelanggan ini?`;
+  }
+
+  async function act(o: Row, kind: "confirm" | "reject" | "settle", reason = "") {
+    if (kind === "reject" && !reason.trim()) return;
+    setConfirming(null);
+    setRejecting(null);
 
     setBusyId(o.id);
     setError(null);
@@ -167,7 +169,7 @@ export default function AdminOrders() {
             <div className="mt-4 flex flex-wrap gap-3">
               {(o.status === "awaiting_verification" || o.status === "pending") && (
                 <button
-                  onClick={() => act(o, "confirm")}
+                  onClick={() => setConfirming({ id: o.id, kind: "confirm" })}
                   disabled={busyId === o.id}
                   className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                 >
@@ -176,7 +178,7 @@ export default function AdminOrders() {
               )}
               {o.status === "awaiting_verification" && (
                 <button
-                  onClick={() => act(o, "reject")}
+                  onClick={() => setRejecting({ id: o.id, reason: "" })}
                   disabled={busyId === o.id}
                   className="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
                 >
@@ -185,7 +187,7 @@ export default function AdminOrders() {
               )}
               {o.status === "dp_paid" && (
                 <button
-                  onClick={() => act(o, "settle")}
+                  onClick={() => setConfirming({ id: o.id, kind: "settle" })}
                   disabled={busyId === o.id}
                   className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                 >
@@ -193,6 +195,30 @@ export default function AdminOrders() {
                 </button>
               )}
             </div>
+
+            {rejecting?.id === o.id && (
+              <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                <label className="flex flex-wrap items-center gap-2">
+                  Alasan penolakan (akan dilihat pelanggan):
+                  <input
+                    value={rejecting.reason}
+                    onChange={(e) => setRejecting({ id: o.id, reason: e.target.value })}
+                    autoFocus
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+                  />
+                </label>
+                <button onClick={() => act(o, "reject", rejecting.reason.trim())} disabled={busyId === o.id || !rejecting.reason.trim()} className="rounded-lg bg-emerald-600 px-3 py-1 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">Ya</button>
+                <button onClick={() => setRejecting(null)} className="rounded-lg border border-slate-300 bg-white px-3 py-1 font-semibold text-slate-700 hover:border-slate-400">Batal</button>
+              </div>
+            )}
+
+            {confirming?.id === o.id && (
+              <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                <span>{confirmMessage(o, confirming.kind)} Yakin?</span>
+                <button onClick={() => act(o, confirming.kind)} disabled={busyId === o.id} className="rounded-lg bg-emerald-600 px-3 py-1 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">Ya</button>
+                <button onClick={() => setConfirming(null)} className="rounded-lg border border-slate-300 bg-white px-3 py-1 font-semibold text-slate-700 hover:border-slate-400">Batal</button>
+              </div>
+            )}
 
             {/* Nomor WhatsApp pelanggan tersimpan di profiles.whatsapp
                 (skema produksi terverifikasi 2026-12-22). */}

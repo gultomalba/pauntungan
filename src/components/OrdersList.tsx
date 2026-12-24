@@ -38,6 +38,7 @@ export default function OrdersList() {
   const [accessByOrder, setAccessByOrder] = useState<Record<string, MyAccessStatus>>({});
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const supabase = createClient();
@@ -77,7 +78,7 @@ export default function OrdersList() {
   }, [load]);
 
   async function cancel(id: string) {
-    if (!window.confirm("Batalkan pesanan ini?")) return;
+    setConfirmCancelId(null);
     setBusyId(id);
     setError(null);
     const { error } = await createClient().rpc("cancel_order", { p_order_id: id });
@@ -154,15 +155,22 @@ export default function OrdersList() {
                   ) : (
                     <span className="text-sm text-slate-500">Akses sedang disiapkan</span>
                   ))}
-                {o.status === "pending" && o.stage === "dp" && (
-                  <button
-                    onClick={() => cancel(o.id)}
-                    disabled={busyId === o.id}
-                    className="text-sm font-semibold text-red-600 hover:underline disabled:opacity-50"
-                  >
-                    {busyId === o.id ? "Membatalkan..." : "Batalkan"}
-                  </button>
-                )}
+                {o.status === "pending" && o.stage === "dp" &&
+                  (confirmCancelId === o.id ? (
+                    <span className="flex items-center gap-2 text-sm">
+                      <span className="text-slate-600">Batalkan pesanan ini? Yakin?</span>
+                      <button onClick={() => cancel(o.id)} disabled={busyId === o.id} className="font-semibold text-red-600 hover:underline disabled:opacity-50">Ya</button>
+                      <button onClick={() => setConfirmCancelId(null)} className="font-semibold text-slate-600 hover:underline">Batal</button>
+                    </span>
+                  ) : (
+                    <button
+                      onClick={() => setConfirmCancelId(o.id)}
+                      disabled={busyId === o.id}
+                      className="text-sm font-semibold text-red-600 hover:underline disabled:opacity-50"
+                    >
+                      {busyId === o.id ? "Membatalkan..." : "Batalkan"}
+                    </button>
+                  ))}
               </div>
             </li>
           );
