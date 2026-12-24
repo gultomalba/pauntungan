@@ -6,7 +6,17 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { formatRupiah } from "@/lib/products";
 import { getProductDescription } from "@/lib/productDescriptions";
+import { getProductBenefits } from "@/lib/productBenefits";
+import { waLink } from "@/lib/company";
+import { Check, KeyRound, Users } from "lucide-react";
 import ProductLogo from "@/components/ProductLogo";
+
+const DELIVERY_LABELS: Record<string, string> = {
+  shared_account: "Akun bersama",
+  invite: "Invite ke emailmu",
+  activation_link: "Link aktivasi",
+  manual: "Dibantu admin",
+};
 
 type Detail = {
   id: string;
@@ -15,6 +25,7 @@ type Detail = {
   price_per_seat: number;
   period: "bulan" | "tahun";
   logo_url: string | null;
+  delivery_type: string | null;
 };
 type Group = { id: string; seats_total: number };
 
@@ -33,7 +44,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
     (async () => {
       const { data: p } = await supabase
         .from("products")
-        .select("id, name, description, price_per_seat, period, logo_url")
+        .select("id, name, description, price_per_seat, period, logo_url, delivery_type")
         .eq("slug", slug)
         .eq("is_active", true)
         .maybeSingle();
@@ -99,7 +110,13 @@ export default function ProductDetail({ slug }: { slug: string }) {
   const optionClass = (active: boolean) =>
     `block cursor-pointer rounded-lg border p-3 text-sm ${active ? "border-emerald-600 bg-emerald-50" : "border-slate-300 bg-white"}`;
 
+  const benefits = getProductBenefits(slug, product.name);
+  const deliveryLabel = product.delivery_type
+    ? DELIVERY_LABELS[product.delivery_type]
+    : null;
+
   return (
+    <div>
     <div className="grid gap-8 md:grid-cols-2">
       <ProductLogo name={product.name} logoUrl={product.logo_url} size="lg" />
 
@@ -112,11 +129,20 @@ export default function ProductDetail({ slug }: { slug: string }) {
           {formatRupiah(price)}
           <span className="text-base font-normal text-slate-500"> /{per} per orang</span>
         </p>
-        {group && (
-          <p className="mt-2 inline-block rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">
-            Untuk {group.seats_total} user
-          </p>
-        )}
+        <div className="mt-2 flex flex-wrap gap-2">
+          {group && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">
+              <Users className="h-4 w-4" aria-hidden />
+              Untuk {group.seats_total} user
+            </span>
+          )}
+          {product.delivery_type && DELIVERY_LABELS[product.delivery_type] && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">
+              <KeyRound className="h-4 w-4" aria-hidden />
+              {DELIVERY_LABELS[product.delivery_type]}
+            </span>
+          )}
+        </div>
 
         <p className="mt-4 text-sm text-slate-600">
           {product.description ?? getProductDescription(slug, product.name)}
@@ -184,6 +210,43 @@ export default function ProductDetail({ slug }: { slug: string }) {
 
         {message && <p className="mt-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{message}</p>}
       </div>
+    </div>
+
+    <section className="mt-10 rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+      <h2 className="text-lg font-extrabold text-slate-900">Informasi Produk</h2>
+
+      <h3 className="mt-5 font-bold text-slate-900">Penting</h3>
+      <p className="mt-2 text-sm leading-relaxed text-slate-600">
+        Paket patungan {product.name} di pa(un)tungan membagi biaya langganan
+        bersama pengguna lain dalam satu grup, jadi kamu cukup membayar
+        bagianmu saja. Pesan kursimu, lalu bayar dengan aman lewat QRIS
+        sesuai nominal yang tertera. Setelah pembayaranmu terverifikasi
+        admin, aksesmu kami siapkan dan kirim langsung di situs ini
+        {deliveryLabel ? ` (${deliveryLabel.toLowerCase()})` : ""} — kamu
+        bisa membukanya dari halaman pesananmu setelah masuk akun. Masa
+        berlaku akses dihitung sejak akses dikirim. Kalau ada kendala
+        selama masa langganan, hubungi admin lewat{" "}
+        <a
+          href={waLink(`Halo admin pa(un)tungan, saya mau bertanya soal ${product.name}.`)}
+          target="_blank"
+          rel="noreferrer"
+          className="font-semibold text-emerald-700 hover:underline"
+        >
+          WhatsApp
+        </a>{" "}
+        dan kami bantu sampai beres.
+      </p>
+
+      <h3 className="mt-6 font-bold text-slate-900">Benefit</h3>
+      <ul className="mt-2 space-y-2">
+        {benefits.map((benefit) => (
+          <li key={benefit} className="flex items-start gap-2 text-sm text-slate-700">
+            <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+            <span>{benefit}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
     </div>
   );
 }
