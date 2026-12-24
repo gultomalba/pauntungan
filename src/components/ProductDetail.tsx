@@ -116,7 +116,6 @@ export default function ProductDetail({ slug }: { slug: string }) {
     : null;
 
   return (
-    <div>
     <div className="grid gap-8 md:grid-cols-2">
       <ProductLogo name={product.name} logoUrl={product.logo_url} size="lg" />
 
@@ -147,6 +146,42 @@ export default function ProductDetail({ slug }: { slug: string }) {
         <p className="mt-4 text-sm text-slate-600">
           {product.description ?? getProductDescription(slug, product.name)}
         </p>
+
+      <section className="mt-5 rounded-xl border border-slate-200 bg-white p-4">
+        <h2 className="text-lg font-extrabold text-slate-900">Informasi Produk</h2>
+
+        <h3 className="mt-5 font-bold text-slate-900">Penting</h3>
+        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+          Paket patungan {product.name} di pa(un)tungan membagi biaya langganan
+          bersama pengguna lain dalam satu grup, jadi kamu cukup membayar
+          bagianmu saja. Pesan kursimu, lalu bayar dengan aman lewat QRIS
+          sesuai nominal yang tertera. Setelah pembayaranmu terverifikasi
+          admin, aksesmu kami siapkan dan kirim langsung di situs ini
+          {deliveryLabel ? ` (${deliveryLabel.toLowerCase()})` : ""} — kamu
+          bisa membukanya dari halaman pesananmu setelah masuk akun. Masa
+          berlaku akses dihitung sejak akses dikirim. Kalau ada kendala
+          selama masa langganan, hubungi admin lewat{" "}
+          <a
+            href={waLink(`Halo admin pa(un)tungan, saya mau bertanya soal ${product.name}.`)}
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-emerald-700 hover:underline"
+          >
+            WhatsApp
+          </a>{" "}
+          dan kami bantu sampai beres.
+        </p>
+
+        <h3 className="mt-6 font-bold text-slate-900">Benefit</h3>
+        <ul className="mt-2 space-y-2">
+          {benefits.map((benefit) => (
+            <li key={benefit} className="flex items-start gap-2 text-sm text-slate-700">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+              <span>{benefit}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
         <fieldset className="mt-5 space-y-2">
           <legend className="text-sm font-semibold text-slate-800">Pilih cara bayar</legend>
@@ -210,43 +245,6 @@ export default function ProductDetail({ slug }: { slug: string }) {
 
         {message && <p className="mt-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{message}</p>}
       </div>
-    </div>
-
-    <section className="mt-10 rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
-      <h2 className="text-lg font-extrabold text-slate-900">Informasi Produk</h2>
-
-      <h3 className="mt-5 font-bold text-slate-900">Penting</h3>
-      <p className="mt-2 text-sm leading-relaxed text-slate-600">
-        Paket patungan {product.name} di pa(un)tungan membagi biaya langganan
-        bersama pengguna lain dalam satu grup, jadi kamu cukup membayar
-        bagianmu saja. Pesan kursimu, lalu bayar dengan aman lewat QRIS
-        sesuai nominal yang tertera. Setelah pembayaranmu terverifikasi
-        admin, aksesmu kami siapkan dan kirim langsung di situs ini
-        {deliveryLabel ? ` (${deliveryLabel.toLowerCase()})` : ""} — kamu
-        bisa membukanya dari halaman pesananmu setelah masuk akun. Masa
-        berlaku akses dihitung sejak akses dikirim. Kalau ada kendala
-        selama masa langganan, hubungi admin lewat{" "}
-        <a
-          href={waLink(`Halo admin pa(un)tungan, saya mau bertanya soal ${product.name}.`)}
-          target="_blank"
-          rel="noreferrer"
-          className="font-semibold text-emerald-700 hover:underline"
-        >
-          WhatsApp
-        </a>{" "}
-        dan kami bantu sampai beres.
-      </p>
-
-      <h3 className="mt-6 font-bold text-slate-900">Benefit</h3>
-      <ul className="mt-2 space-y-2">
-        {benefits.map((benefit) => (
-          <li key={benefit} className="flex items-start gap-2 text-sm text-slate-700">
-            <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
-            <span>{benefit}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
     </div>
   );
 }
