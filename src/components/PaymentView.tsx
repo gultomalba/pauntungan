@@ -264,13 +264,13 @@ export default function PaymentView({ orderId }: { orderId: string }) {
         </a>
       </div>
 
-      <div>
+      <div className="text-center">
         <h1 className="text-xl font-extrabold text-slate-900">{title}</h1>
         <p className="mt-1 text-sm text-slate-600">{name}</p>
 
         <div className="mt-4 rounded-xl bg-emerald-50 p-4">
           <p className="text-sm text-emerald-800">Nominal yang harus dibayar</p>
-          <div className="flex flex-wrap items-center gap-3"><p className="text-3xl font-extrabold text-emerald-900">{formatRupiah(total)}</p>
+          <div className="flex flex-wrap items-center justify-center gap-3"><p className="text-3xl font-extrabold text-emerald-900">{formatRupiah(total)}</p>
           <button type="button" onClick={copyAmount} className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-sm font-semibold text-emerald-800 hover:border-emerald-600">{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? "Tersalin" : "Salin nominal"}</button></div>
           <p className="mt-1 text-xs text-emerald-800">
             {formatRupiah(due)} + kode unik {order.unique_code}. Bayar <b>tepat sesuai nominal</b>, termasuk kode unik,
