@@ -33,7 +33,9 @@ export default function ProductDetail({ slug }: { slug: string }) {
   const router = useRouter();
   const [product, setProduct] = useState<Detail | null>(null);
   const [group, setGroup] = useState<Group | null>(null);
-  const [state, setState] = useState<"loading" | "notfound" | "ready">("loading");
+  const [state, setState] = useState<"loading" | "notfound" | "ready">(
+    "loading",
+  );
   const [payMode, setPayMode] = useState<"dp" | "full">("dp");
   const [terms, setTerms] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -44,7 +46,9 @@ export default function ProductDetail({ slug }: { slug: string }) {
     (async () => {
       const { data: p } = await supabase
         .from("products")
-        .select("id, name, description, price_per_seat, period, logo_url, delivery_type")
+        .select(
+          "id, name, description, price_per_seat, period, logo_url, delivery_type",
+        )
         .eq("slug", slug)
         .eq("is_active", true)
         .maybeSingle();
@@ -97,7 +101,10 @@ export default function ProductDetail({ slug }: { slug: string }) {
     return (
       <div className="text-center">
         <p className="text-slate-600">Layanan tidak ditemukan.</p>
-        <Link href="/#katalog" className="mt-3 inline-block font-semibold text-emerald-700 hover:underline">
+        <Link
+          href="/#katalog"
+          className="mt-3 inline-block font-semibold text-emerald-700 hover:underline"
+        >
           Kembali ke daftar layanan
         </Link>
       </div>
@@ -116,137 +123,212 @@ export default function ProductDetail({ slug }: { slug: string }) {
     : null;
 
   return (
-    <div className="grid gap-8 md:grid-cols-2">
-      <div>
-        <ProductLogo name={product.name} logoUrl={product.logo_url} size="lg" />
-
-      <section className="mt-5 rounded-xl border border-slate-200 bg-white p-4">
-        <h2 className="text-lg font-extrabold text-slate-900">Informasi Produk</h2>
-
-        <h3 className="mt-5 font-bold text-slate-900">Penting</h3>
-        <p className="mt-2 text-sm leading-relaxed text-slate-600">
-          Paket patungan {product.name} di pa(un)tungan membagi biaya langganan
-          bersama pengguna lain dalam satu grup, jadi kamu cukup membayar
-          bagianmu saja. Pesan kursimu, lalu bayar dengan aman lewat QRIS
-          sesuai nominal yang tertera. Setelah pembayaranmu terverifikasi
-          admin, aksesmu kami siapkan dan kirim langsung di situs ini
-          {deliveryLabel ? ` (${deliveryLabel.toLowerCase()})` : ""} — kamu
-          bisa membukanya dari halaman pesananmu setelah masuk akun. Masa
-          berlaku akses dihitung sejak akses dikirim. Kalau ada kendala
-          selama masa langganan, hubungi admin lewat{" "}
-          <a
-            href={waLink(`Halo admin pa(un)tungan, saya mau bertanya soal ${product.name}.`)}
-            target="_blank"
-            rel="noreferrer"
-            className="font-semibold text-emerald-700 hover:underline"
-          >
-            WhatsApp
-          </a>{" "}
-          dan kami bantu sampai beres.
-        </p>
-
-        <h3 className="mt-6 font-bold text-slate-900">Benefit</h3>
-        <ul className="mt-2 space-y-2">
-          {benefits.map((benefit) => (
-            <li key={benefit} className="flex items-start gap-2 text-sm text-slate-700">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
-              <span>{benefit}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-      </div>
-
-      <div>
-        <Link href="/#katalog" className="text-sm text-slate-500 hover:text-emerald-700">
-          &larr; Semua layanan
-        </Link>
-        <h1 className="mt-2 text-2xl font-extrabold text-slate-900">{product.name}</h1>
-        <p className="mt-2 text-3xl font-extrabold text-slate-900">
-          {formatRupiah(price)}
-          <span className="text-base font-normal text-slate-500"> /{per} per orang</span>
-        </p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {group && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">
-              <Users className="h-4 w-4" aria-hidden />
-              Untuk {group.seats_total} user
-            </span>
-          )}
-          {product.delivery_type && DELIVERY_LABELS[product.delivery_type] && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">
-              <KeyRound className="h-4 w-4" aria-hidden />
-              {DELIVERY_LABELS[product.delivery_type]}
-            </span>
-          )}
-        </div>
-
-        <p className="mt-4 text-sm text-slate-600">
-          {product.description ?? getProductDescription(slug, product.name)}
-        </p>
-
-
-        <fieldset className="mt-5 space-y-2">
-          <legend className="text-sm font-semibold text-slate-800">Pilih cara bayar</legend>
-          <label className={optionClass(payMode === "dp")}>
-            <input type="radio" name="pay" checked={payMode === "dp"} onChange={() => setPayMode("dp")} className="mr-2" />
-            <b>Bayar DP 20% dulu</b>: {formatRupiah(dp)} sekarang, sisa {formatRupiah(price - dp)} dibayar saat akun siap.
-          </label>
-          <label className={optionClass(payMode === "full")}>
-            <input type="radio" name="pay" checked={payMode === "full"} onChange={() => setPayMode("full")} className="mr-2" />
-            <b>Bayar lunas</b>: {formatRupiah(price)} sekarang.
-          </label>
-        </fieldset>
-
-        <div className="mt-4 rounded-lg bg-slate-100 px-4 py-3 text-xs text-slate-700">
-          <p className="font-semibold">Ketentuan pembayaran</p>
-          <ul className="mt-1 list-disc space-y-1 pl-4">
-            {payMode === "dp" ? (
-              <>
-                <li>DP 20% dibayar sekarang, sisa 80% dibayar saat akun siap.</li>
-                <li>Jika kami gagal menyediakan akun, DP kamu dikembalikan penuh.</li>
-                <li>DP tidak dikembalikan jika kamu membatalkan atau tidak melunasi setelah DP terverifikasi.</li>
-              </>
-            ) : (
-              <>
-                <li>Jika kami gagal menyediakan akun, pembayaranmu dikembalikan penuh.</li>
-                <li>Pembayaran yang sudah terverifikasi tidak bisa dibatalkan sendiri. Hubungi kami lewat WhatsApp.</li>
-              </>
-            )}
-            <li>Nominal pembayaran memuat kode unik 1-99 agar pembayaranmu bisa kami cocokkan.</li>
-          </ul>
-        </div>
-
-        <div className="mt-3 flex items-start gap-2 text-sm text-slate-700">
-          <input
-            id="setuju-ketentuan"
-            type="checkbox"
-            checked={terms}
-            onChange={(e) => setTerms(e.target.checked)}
-            className="mt-1"
+    <div>
+      <section className="flex flex-col gap-5 rounded-xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center">
+        <div className="w-40 shrink-0">
+          <ProductLogo
+            name={product.name}
+            logoUrl={product.logo_url}
+            size="md"
           />
-          <label htmlFor="setuju-ketentuan">
-            Saya sudah membaca dan menyetujui{" "}
-            <Link href="/syarat-ketentuan" target="_blank" className="font-semibold text-emerald-700 hover:underline">
-              Syarat &amp; Ketentuan
-            </Link>{" "}
-            dan{" "}
-            <Link href="/privasi" target="_blank" className="font-semibold text-emerald-700 hover:underline">
-              Kebijakan Privasi
-            </Link>
-            , termasuk ketentuan pembayaran di atas.
-          </label>
         </div>
+        <div>
+          <Link
+            href="/#katalog"
+            className="text-sm text-slate-500 hover:text-emerald-700"
+          >
+            &larr; Semua layanan
+          </Link>
+          <h1 className="mt-2 text-2xl font-extrabold text-slate-900">
+            {product.name}
+          </h1>
+          <p className="mt-2 text-3xl font-extrabold text-slate-900">
+            {formatRupiah(price)}
+            <span className="text-base font-normal text-slate-500">
+              {" "}
+              /{per} per orang
+            </span>
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {group && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">
+                <Users className="h-4 w-4" aria-hidden />
+                Untuk {group.seats_total} user
+              </span>
+            )}
+            {product.delivery_type &&
+              DELIVERY_LABELS[product.delivery_type] && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">
+                  <KeyRound className="h-4 w-4" aria-hidden />
+                  {DELIVERY_LABELS[product.delivery_type]}
+                </span>
+              )}
+          </div>
 
-        <button
-          onClick={handleOrder}
-          disabled={busy || !group || !terms}
-          className="mt-4 w-full rounded-lg bg-emerald-600 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-        >
-          {busy ? "Memproses..." : payMode === "dp" ? "Pesan dan bayar DP" : "Pesan dan bayar lunas"}
-        </button>
+          <p className="mt-4 text-sm text-slate-600">
+            {product.description ?? getProductDescription(slug, product.name)}
+          </p>
+        </div>
+      </section>
 
-        {message && <p className="mt-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{message}</p>}
+      <div className="mt-8 grid gap-8 md:grid-cols-2">
+        <section className="rounded-xl border border-slate-200 bg-white p-4">
+          <h2 className="text-lg font-extrabold text-slate-900">
+            Informasi Produk
+          </h2>
+
+          <h3 className="mt-5 font-bold text-slate-900">Penting</h3>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">
+            Paket patungan {product.name} di pa(un)tungan membagi biaya
+            langganan bersama pengguna lain dalam satu grup, jadi kamu cukup
+            membayar bagianmu saja. Pesan kursimu, lalu bayar dengan aman lewat
+            QRIS sesuai nominal yang tertera. Setelah pembayaranmu terverifikasi
+            admin, aksesmu kami siapkan dan kirim langsung di situs ini
+            {deliveryLabel ? ` (${deliveryLabel.toLowerCase()})` : ""} — kamu
+            bisa membukanya dari halaman pesananmu setelah masuk akun. Masa
+            berlaku akses dihitung sejak akses dikirim. Kalau ada kendala selama
+            masa langganan, hubungi admin lewat{" "}
+            <a
+              href={waLink(
+                `Halo admin pa(un)tungan, saya mau bertanya soal ${product.name}.`,
+              )}
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-emerald-700 hover:underline"
+            >
+              WhatsApp
+            </a>{" "}
+            dan kami bantu sampai beres.
+          </p>
+
+          <h3 className="mt-6 font-bold text-slate-900">Benefit</h3>
+          <ul className="mt-2 space-y-2">
+            {benefits.map((benefit) => (
+              <li
+                key={benefit}
+                className="flex items-start gap-2 text-sm text-slate-700"
+              >
+                <Check
+                  className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                  aria-hidden
+                />
+                <span>{benefit}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <div>
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-semibold text-slate-800">
+              Pilih cara bayar
+            </legend>
+            <label className={optionClass(payMode === "dp")}>
+              <input
+                type="radio"
+                name="pay"
+                checked={payMode === "dp"}
+                onChange={() => setPayMode("dp")}
+                className="mr-2"
+              />
+              <b>Bayar DP 20% dulu</b>: {formatRupiah(dp)} sekarang, sisa{" "}
+              {formatRupiah(price - dp)} dibayar saat akun siap.
+            </label>
+            <label className={optionClass(payMode === "full")}>
+              <input
+                type="radio"
+                name="pay"
+                checked={payMode === "full"}
+                onChange={() => setPayMode("full")}
+                className="mr-2"
+              />
+              <b>Bayar lunas</b>: {formatRupiah(price)} sekarang.
+            </label>
+          </fieldset>
+
+          <div className="mt-4 rounded-lg bg-slate-100 px-4 py-3 text-xs text-slate-700">
+            <p className="font-semibold">Ketentuan pembayaran</p>
+            <ul className="mt-1 list-disc space-y-1 pl-4">
+              {payMode === "dp" ? (
+                <>
+                  <li>
+                    DP 20% dibayar sekarang, sisa 80% dibayar saat akun siap.
+                  </li>
+                  <li>
+                    Jika kami gagal menyediakan akun, DP kamu dikembalikan
+                    penuh.
+                  </li>
+                  <li>
+                    DP tidak dikembalikan jika kamu membatalkan atau tidak
+                    melunasi setelah DP terverifikasi.
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li>
+                    Jika kami gagal menyediakan akun, pembayaranmu dikembalikan
+                    penuh.
+                  </li>
+                  <li>
+                    Pembayaran yang sudah terverifikasi tidak bisa dibatalkan
+                    sendiri. Hubungi kami lewat WhatsApp.
+                  </li>
+                </>
+              )}
+              <li>
+                Nominal pembayaran memuat kode unik 1-99 agar pembayaranmu bisa
+                kami cocokkan.
+              </li>
+            </ul>
+          </div>
+
+          <div className="mt-3 flex items-start gap-2 text-sm text-slate-700">
+            <input
+              id="setuju-ketentuan"
+              type="checkbox"
+              checked={terms}
+              onChange={(e) => setTerms(e.target.checked)}
+              className="mt-1"
+            />
+            <label htmlFor="setuju-ketentuan">
+              Saya sudah membaca dan menyetujui{" "}
+              <Link
+                href="/syarat-ketentuan"
+                target="_blank"
+                className="font-semibold text-emerald-700 hover:underline"
+              >
+                Syarat &amp; Ketentuan
+              </Link>{" "}
+              dan{" "}
+              <Link
+                href="/privasi"
+                target="_blank"
+                className="font-semibold text-emerald-700 hover:underline"
+              >
+                Kebijakan Privasi
+              </Link>
+              , termasuk ketentuan pembayaran di atas.
+            </label>
+          </div>
+
+          <button
+            onClick={handleOrder}
+            disabled={busy || !group || !terms}
+            className="mt-4 w-full rounded-lg bg-emerald-600 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+          >
+            {busy
+              ? "Memproses..."
+              : payMode === "dp"
+                ? "Pesan dan bayar DP"
+                : "Pesan dan bayar lunas"}
+          </button>
+
+          {message && (
+            <p className="mt-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">
+              {message}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -11,7 +11,7 @@ export default function ProductLogo({
 }: {
   name: string;
   logoUrl: string | null;
-  size?: "sm" | "lg";
+  size?: "sm" | "md" | "lg";
 }) {
   const manual = logoUrl && logoUrl.startsWith("https://") ? logoUrl : null;
   const auto = autoLogoUrl(name);
@@ -26,13 +26,20 @@ export default function ProductLogo({
     setStage(0);
   }
 
-  const box = size === "lg" ? "h-56 rounded-2xl text-7xl" : "h-24 rounded-lg text-3xl";
+  const box =
+    size === "lg"
+      ? "h-56 rounded-2xl text-7xl"
+      : size === "md"
+        ? "h-40 rounded-xl text-5xl"
+        : "h-24 rounded-lg text-3xl";
   const src = sources[stage];
 
   if (src) {
     const isAuto = src === auto && src !== manual;
     return (
-      <div className={`flex items-center justify-center bg-slate-50 p-4 ${box}`}>
+      <div
+        className={`flex items-center justify-center bg-slate-50 p-4 ${box}`}
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={src}
@@ -44,7 +51,9 @@ export default function ProductLogo({
             isAuto
               ? size === "lg"
                 ? "h-32 w-32 object-contain"
-                : "h-16 w-16 object-contain"
+                : size === "md"
+                  ? "h-24 w-24 object-contain"
+                  : "h-16 w-16 object-contain"
               : "max-h-full max-w-full object-contain"
           }
         />
@@ -52,7 +61,9 @@ export default function ProductLogo({
     );
   }
   return (
-    <div className={`flex items-center justify-center font-extrabold ${box} ${tileFor(name)}`}>
+    <div
+      className={`flex items-center justify-center font-extrabold ${box} ${tileFor(name)}`}
+    >
       {name.charAt(0)}
     </div>
   );

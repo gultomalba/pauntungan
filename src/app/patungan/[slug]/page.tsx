@@ -7,11 +7,15 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
   return <ProductDetail slug={slug} />;
 }
 
-export default function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+export default function ProductPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   return (
     <div className="min-h-screen bg-slate-50">
       <Header />
-      <main className="mx-auto max-w-4xl px-4 py-10">
+      <main className="mx-auto max-w-6xl px-4 py-10">
         <Suspense fallback={<p className="text-slate-500">Memuat...</p>}>
           <Detail params={params} />
         </Suspense>
