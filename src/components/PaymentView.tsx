@@ -136,7 +136,7 @@ export default function PaymentView({ orderId }: { orderId: string }) {
     refunded: "Dikembalikan",
   };
   const contextCard = (
-    <div className="mb-6 rounded-xl border border-slate-200 bg-white p-5">
+    <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5">
       <p className="text-sm font-semibold text-slate-500">Ringkasan pesanan</p>
       <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
         <div><dt className="text-slate-500">Produk</dt><dd className="font-semibold text-slate-900">{name}</dd></div>
@@ -160,7 +160,7 @@ export default function PaymentView({ orderId }: { orderId: string }) {
 
   if (order.status === "paid") {
     if (!accessLoaded) {
-      return (<div>{contextCard}<div className="animate-pulse rounded-xl border border-slate-200 bg-white p-6 text-center"><p className="font-semibold text-slate-600">Memuat status...</p><div className="mx-auto mt-4 h-3 w-2/3 rounded bg-slate-200" /><div className="mx-auto mt-2 h-3 w-1/2 rounded bg-slate-200" /></div></div>);
+      return (<div><div className="animate-pulse rounded-xl border border-slate-200 bg-white p-6 text-center"><p className="font-semibold text-slate-600">Memuat status...</p><div className="mx-auto mt-4 h-3 w-2/3 rounded bg-slate-200" /><div className="mx-auto mt-2 h-3 w-1/2 rounded bg-slate-200" /></div>{contextCard}</div>);
     }
     const accessActive = access?.state === "active" && access.expires_at;
     const revoked = access?.state === "revoked";
@@ -173,7 +173,7 @@ export default function PaymentView({ orderId }: { orderId: string }) {
           ? { cls: "border-amber-200 bg-amber-50", head: "text-amber-800", body: "text-amber-700", title: "Masa berlaku akses sudah berakhir", text: "Silakan pesan lagi untuk memperpanjang langgananmu." }
           : { cls: "border-sky-200 bg-sky-50", head: "text-sky-800", body: "text-sky-700", title: "Pembayaran lunas, akses sedang disiapkan", text: "Kami kabari lewat WhatsApp begitu siap, lalu akses bisa dibuka dari halaman ini." };
     return (
-      <div>{contextCard}
+      <div>
         <div className={`rounded-xl border p-6 text-center ${panel.cls}`}>
           <p className={`text-lg font-bold ${panel.head}`}>{panel.title}</p>
           <p className={`mt-1 text-sm ${panel.body}`}>{name}. {panel.text}</p>
@@ -182,27 +182,30 @@ export default function PaymentView({ orderId }: { orderId: string }) {
             {waButton}{ordersButton}
           </div>
         </div>
+        {contextCard}
       </div>
     );
   }
   if (order.status === "dp_paid") {
     return (
-      <div>{contextCard}
+      <div>
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-6 text-center">
           <p className="text-lg font-bold text-emerald-800">DP terverifikasi</p>
           <p className="mt-1 text-sm text-emerald-700">{name}. Sisa pembayaran {formatRupiah(order.amount - order.paid_amount)} akan ditagih setelah akun siap. Kami akan menghubungimu lewat WhatsApp.</p>
           <div className="mt-4 flex flex-wrap justify-center gap-3">{waButton}{ordersButton}</div>
         </div>
+        {contextCard}
       </div>
     );
   }
   if (order.status === "cancelled" || order.status === "refunded") {
     return (
-      <div>{contextCard}
+      <div>
         <div className="rounded-xl border border-slate-200 bg-white p-6 text-center">
           <p className="font-semibold text-slate-800">Pesanan ini sudah tidak aktif (dibatalkan, kedaluwarsa, atau dikembalikan).</p>
           <div className="mt-4 flex flex-wrap justify-center gap-3">{waButton}<Link href="/#katalog" className="inline-block rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700">Pesan lagi</Link>{ordersButton}</div>
         </div>
+        {contextCard}
       </div>
     );
   }
@@ -215,7 +218,7 @@ export default function PaymentView({ orderId }: { orderId: string }) {
     try { await navigator.clipboard.writeText(String(total)); setCopied(true); setTimeout(()=>setCopied(false),2000); } catch { setCopied(false); }
   }
   return (
-    <div>{contextCard}
+    <div>
     <ol className="mb-6 grid gap-3 text-sm sm:grid-cols-3">
       {["Pindai QRIS di bawah ini", `Bayar nominal persis ${formatRupiah(total)}`, "Unggah bukti pembayaran"].map((step,i)=>(
         <li key={step} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-600 font-bold text-white">{i+1}</span>{step}</li>
@@ -299,6 +302,7 @@ export default function PaymentView({ orderId }: { orderId: string }) {
         </a>
       </div>
     </div>
+    {contextCard}
     </div>
   );
 }
