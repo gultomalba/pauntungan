@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { formatRupiah } from "@/lib/products";
+import AdminAccessPanel from "@/components/admin/AdminAccessPanel";
 
 type Row = {
   id: string;
@@ -32,7 +33,6 @@ const fmt = (s: string) => new Date(s).toLocaleString("id-ID", { dateStyle: "med
 const due = (o: Row) => (o.stage === "dp" ? o.dp_amount : o.amount - o.dp_amount);
 const stageLabel = (o: Row) =>
   o.stage === "settlement" ? "pelunasan" : o.dp_percent === 100 ? "pembayaran lunas" : `DP ${o.dp_percent}%`;
-const waNumber = (n: string) => n.replace(/\D/g, "").replace(/^0/, "62");
 
 export default function AdminOrders() {
   const [tab, setTab] = useState("awaiting_verification");
@@ -125,19 +125,7 @@ export default function AdminOrders() {
                 <p className="font-semibold text-slate-900">{o.groups?.products?.name ?? "Layanan"}</p>
                 <p className="text-sm text-slate-600">
                   {o.profiles?.full_name || "Tanpa nama"}
-                  {o.profiles?.whatsapp && (
-                    <>
-                      {" · "}
-                      <a
-                        href={`https://wa.me/${waNumber(o.profiles.whatsapp)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-semibold text-emerald-700 hover:underline"
-                      >
-                        {o.profiles.whatsapp}
-                      </a>
-                    </>
-                  )}
+                  {o.profiles?.whatsapp && <>{" · "}{o.profiles.whatsapp}</>}
                 </p>
                 <p className="mt-1 text-xs text-slate-400">
                   #{o.id.slice(0, 8)} · dibuat {fmt(o.created_at)}
@@ -205,6 +193,18 @@ export default function AdminOrders() {
                 </button>
               )}
             </div>
+
+            {/* Nomor WhatsApp pelanggan tersimpan di profiles.whatsapp
+                (skema produksi terverifikasi 2026-12-22). */}
+            {(o.status === "paid" || o.status === "dp_paid") && (
+              <AdminAccessPanel
+                orderId={o.id}
+                status={o.status}
+                productName={o.groups?.products?.name ?? "Layanan"}
+                customerName={o.profiles?.full_name ?? null}
+                customerWhatsapp={o.profiles?.whatsapp ?? null}
+              />
+            )}
           </li>
         ))}
       </ul>

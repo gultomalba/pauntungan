@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { formatRupiah } from "@/lib/products";
 import { waLink } from "@/lib/company";
+import { fmtDate, remainingLabel, type MyAccessStatus } from "@/lib/access";
 
 type Order = {
   id: string;
@@ -24,6 +25,7 @@ type Order = {
 export default function PaymentView({ orderId }: { orderId: string }) {
   const router = useRouter();
   const [order, setOrder] = useState<Order | null>(null);
+  const [access, setAccess] = useState<MyAccessStatus | null>(null);
   const [missing, setMissing] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
@@ -45,8 +47,16 @@ export default function PaymentView({ orderId }: { orderId: string }) {
       )
       .eq("id", orderId)
       .maybeSingle();
-    if (!data) setMissing(true);
-    else setOrder(data as unknown as Order);
+    if (!data) {
+      setMissing(true);
+      return;
+    }
+    const loaded = data as unknown as Order;
+    setOrder(loaded);
+    if (loaded.status === "paid") {
+      const { data: status } = await supabase.rpc("get_my_access_status", { p_order_id: orderId });
+      if (status) setAccess(status as MyAccessStatus);
+    }
   }, [orderId, router]);
 
   useEffect(() => {
@@ -105,13 +115,33 @@ export default function PaymentView({ orderId }: { orderId: string }) {
   const title = order.stage === "settlement" ? "Bayar pelunasan" : isFull ? "Bayar lunas" : `Bayar DP ${order.dp_percent}%`;
 
   if (order.status === "paid") {
+    const accessActive = access?.state === "active" && access.expires_at;
     return (
       <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-6 text-center">
         <p className="text-lg font-bold text-emerald-800">Pembayaran lunas dikonfirmasi</p>
-        <p className="mt-1 text-sm text-emerald-700">{name}. Akses dikirim setelah akun siap.</p>
-        <Link href="/pesanan" className="mt-4 inline-block font-semibold text-emerald-800 hover:underline">
-          Ke pesanan saya
-        </Link>
+        <p className="mt-1 text-sm text-emerald-700">
+          {name}.{" "}
+          {accessActive
+            ? `Aksesmu sudah tersedia, berlaku s.d. ${fmtDate(access.expires_at!)} (${remainingLabel(access.expires_at!)}).`
+            : access?.state === "expired"
+              ? "Masa berlaku akses sudah berakhir. Silakan pesan lagi untuk memperpanjang."
+              : access?.state === "revoked"
+                ? "Akses pesanan ini sudah dicabut. Hubungi admin lewat WhatsApp bila perlu penjelasan."
+                : "Akses sedang disiapkan. Kami kabari lewat WhatsApp begitu siap, lalu akses bisa dibuka dari halaman ini."}
+        </p>
+        <div className="mt-4 flex flex-wrap justify-center gap-4">
+          {accessActive && (
+            <Link
+              href={`/pesanan/${order.id}/akses`}
+              className="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700"
+            >
+              Lihat akses
+            </Link>
+          )}
+          <Link href="/pesanan" className="inline-block py-2 font-semibold text-emerald-800 hover:underline">
+            Ke pesanan saya
+          </Link>
+        </div>
       </div>
     );
   }

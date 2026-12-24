@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { formatRupiah } from "@/lib/products";
+import { fmtDate, remainingLabel, type MyAccessStatus } from "@/lib/access";
 
 type Row = {
   id: string;
@@ -34,6 +35,7 @@ function payLabel(o: Row) {
 export default function OrdersList() {
   const router = useRouter();
   const [rows, setRows] = useState<Row[] | null>(null);
+  const [accessByOrder, setAccessByOrder] = useState<Record<string, MyAccessStatus>>({});
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -50,8 +52,24 @@ export default function OrdersList() {
       .from("orders")
       .select("id, amount, dp_percent, stage, paid_amount, status, created_at, groups(products(name))")
       .order("created_at", { ascending: false });
-    if (error) setError("Gagal memuat pesanan.");
-    else setRows(data as unknown as Row[]);
+    if (error) {
+      setError("Gagal memuat pesanan.");
+      return;
+    }
+    const orders = data as unknown as Row[];
+    setRows(orders);
+    // Status akses (tanpa rahasia) untuk pesanan lunas. Bila RPC belum
+    // terpasang di database, pesanan tetap tampil sebagai "disiapkan".
+    const paid = orders.filter((o) => o.status === "paid");
+    const entries = await Promise.all(
+      paid.map(async (o) => {
+        const { data: status } = await supabase.rpc("get_my_access_status", { p_order_id: o.id });
+        return [o.id, status as MyAccessStatus | null] as const;
+      })
+    );
+    setAccessByOrder(
+      Object.fromEntries(entries.filter(([, s]) => s !== null)) as Record<string, MyAccessStatus>
+    );
   }, [router]);
 
   useEffect(() => {
@@ -87,6 +105,7 @@ export default function OrdersList() {
       <ul className="mt-6 space-y-3">
         {rows?.map((o) => {
           const info = statusInfo[o.status] ?? { text: o.status, cls: "bg-slate-200 text-slate-600" };
+          const access = accessByOrder[o.id];
           return (
             <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
               <div>
@@ -113,6 +132,28 @@ export default function OrdersList() {
                     Lihat
                   </Link>
                 )}
+                {o.status === "paid" &&
+                  (access?.state === "active" && access.expires_at ? (
+                    <span className="text-right">
+                      <Link
+                        href={`/pesanan/${o.id}/akses`}
+                        className="text-sm font-semibold text-emerald-700 hover:underline"
+                      >
+                        Lihat akses
+                      </Link>
+                      <span className="block text-xs text-slate-500">
+                        s.d. {fmtDate(access.expires_at)} ({remainingLabel(access.expires_at)})
+                      </span>
+                    </span>
+                  ) : access?.state === "expired" ? (
+                    <span className="text-sm text-slate-500">Akses sudah berakhir</span>
+                  ) : access?.state === "revoked" ? (
+                    <Link href={`/pesanan/${o.id}/akses`} className="text-sm font-semibold text-red-600 hover:underline">
+                      Akses dicabut
+                    </Link>
+                  ) : (
+                    <span className="text-sm text-slate-500">Akses sedang disiapkan</span>
+                  ))}
                 {o.status === "pending" && o.stage === "dp" && (
                   <button
                     onClick={() => cancel(o.id)}
