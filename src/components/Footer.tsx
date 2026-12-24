@@ -2,10 +2,10 @@ import Link from "next/link";
 import { Mail, MapPin, MessageCircle } from "lucide-react";
 import { company, waLink } from "@/lib/company";
 
-export default function Footer() {
+export default function Footer({ hideCta = false }: { hideCta?: boolean }) {
   return (
     <>
-      <section className="bg-emerald-600 py-14 text-center text-white">
+      {!hideCta && (<section className="bg-emerald-600 py-14 text-center text-white">
         <div className="mx-auto max-w-3xl px-4">
           <h2 className="text-2xl font-bold sm:text-3xl">Mulai patungan hari ini</h2>
           <p className="mt-2 text-emerald-50">Pilih layanan, pesan kursimu, dan bayar bagianmu saja.</p>
@@ -23,7 +23,7 @@ export default function Footer() {
             </a>
           </div>
         </div>
-      </section>
+      </section>)}
 
       <footer className="bg-slate-900 py-10 text-sm text-slate-300">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 md:grid-cols-[1.4fr_1fr_1.6fr] md:gap-10">

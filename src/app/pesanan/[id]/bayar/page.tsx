@@ -17,7 +17,7 @@ export default function BayarPage({ params }: { params: Promise<{ id: string }> 
           <Pay params={params} />
         </Suspense>
       </main>
-      <Footer />
+      <Footer hideCta />
     </div>
   );
 }

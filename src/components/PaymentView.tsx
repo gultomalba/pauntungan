@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { formatRupiah } from "@/lib/products";
 import { waLink } from "@/lib/company";
 import { fmtDate, fmtDateTime, remainingLabel, type MyAccessStatus } from "@/lib/access";
-import { Check, Copy, MessageCircle, Timer } from "lucide-react";
+import { Check, Copy, Download, ImagePlus, Loader2, MessageCircle, Timer, X } from "lucide-react";
 
 type Order = {
   id: string;
@@ -21,7 +21,7 @@ type Order = {
   expires_at: string | null;
   created_at: string | null;
   reject_reason: string | null;
-  groups: { products: { name: string } | null } | null;
+  groups: { seats_total: number; products: { name: string; period: string } | null } | null;
 };
 
 export default function PaymentView({ orderId }: { orderId: string }) {
@@ -35,6 +35,25 @@ export default function PaymentView({ orderId }: { orderId: string }) {
   const [accessLoaded, setAccessLoaded] = useState(false);
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const [qrLoaded, setQrLoaded] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  function pickFile(f: File | null) {
+    setError(null);
+    if (!f) { setFile(null); setPreview(null); return; }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) {
+      setError("Format bukti harus JPG, PNG, atau WEBP.");
+      return;
+    }
+    if (f.size > 3 * 1024 * 1024) {
+      setError("Ukuran foto maksimal 3 MB.");
+      return;
+    }
+    setFile(f);
+    setPreview(URL.createObjectURL(f));
+  }
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -53,7 +72,7 @@ export default function PaymentView({ orderId }: { orderId: string }) {
     const { data } = await supabase
       .from("orders")
       .select(
-        "id, amount, dp_percent, dp_amount, stage, paid_amount, unique_code, status, expires_at, created_at, reject_reason, groups(products(name))"
+        "id, amount, dp_percent, dp_amount, stage, paid_amount, unique_code, status, expires_at, created_at, reject_reason, groups(seats_total, products(name, period))"
       )
       .eq("id", orderId)
       .maybeSingle();
@@ -104,6 +123,7 @@ export default function PaymentView({ orderId }: { orderId: string }) {
     if (error) setError(error.message);
     else {
       setFile(null);
+      setPreview(null);
       await load();
     }
     setBusy(false);
@@ -141,11 +161,12 @@ export default function PaymentView({ orderId }: { orderId: string }) {
       <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
         <div><dt className="text-slate-500">Produk</dt><dd className="font-semibold text-slate-900">{name}</dd></div>
         <div><dt className="text-slate-500">Nomor pesanan</dt><dd className="font-semibold text-slate-900">#{order.id.slice(0, 8)}</dd></div>
+        <div><dt className="text-slate-500">Paket</dt><dd className="font-semibold text-slate-900">1 {order.groups?.products?.period === "tahun" ? "tahun" : "bulan"}{order.groups?.seats_total ? `, untuk ${order.groups.seats_total} user` : ""}</dd></div>
         <div><dt className="text-slate-500">Total harga</dt><dd className="font-semibold text-slate-900">{formatRupiah(order.amount)}</dd></div>
         <div><dt className="text-slate-500">Sudah dibayar</dt><dd className="font-semibold text-slate-900">{formatRupiah(order.paid_amount)}</dd></div>
         <div><dt className="text-slate-500">Tahap / status</dt><dd className="font-semibold text-slate-900">{order.stage === "settlement" ? "Pelunasan" : isFull ? "Lunas" : `DP ${order.dp_percent}%`} · {statusLabel[order.status] ?? order.status}</dd></div>
         {order.created_at && (<div><dt className="text-slate-500">Dipesan pada</dt><dd className="font-semibold text-slate-900">{fmtDateTime(order.created_at)}</dd></div>)}
-        {order.expires_at && order.status !== "paid" && (<div><dt className="text-slate-500">Batas bayar</dt><dd className="font-semibold text-slate-900">{fmtDateTime(order.expires_at)}</dd></div>)}
+        {order.expires_at && order.status !== "paid" && (<div><dt className="text-slate-500">Batas bayar</dt><dd className="font-semibold text-slate-900">{fmtDateTime(order.expires_at)} WIB</dd></div>)}
       </dl>
     </div>
   );
@@ -226,9 +247,21 @@ export default function PaymentView({ orderId }: { orderId: string }) {
     </ol>
     <div className="grid gap-8 md:grid-cols-2">
       <div className="rounded-xl border border-slate-200 bg-white p-5 text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/qris.png" alt="QRIS pa(un)tungan" className="mx-auto w-full max-w-xs" />
+        <div className="relative mx-auto w-full max-w-xs">
+          {!qrLoaded && (
+            <div className="flex aspect-[3/4] w-full animate-pulse flex-col items-center justify-center gap-2 rounded-lg bg-slate-100 text-slate-500">
+              <Loader2 size={28} className="animate-spin" />
+              <p className="text-sm">Memuat QRIS...</p>
+            </div>
+          )}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/qris.png" alt="QRIS pa(un)tungan" onLoad={() => setQrLoaded(true)} className={`w-full ${qrLoaded ? "" : "hidden"}`} />
+        </div>
         <p className="mt-3 text-xs text-slate-500">Pindai dengan aplikasi bank atau e-wallet apa pun yang mendukung QRIS.</p>
+        <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">Nama merchant yang muncul saat memindai adalah nama terdaftar pada QRIS kami. Pastikan nominalnya persis sebelum membayar.</p>
+        <a href="/qris.png" download="qris-pauntungan.png" className="mt-3 inline-flex items-center gap-2 rounded-lg border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:border-emerald-600">
+          <Download size={16} /> Simpan gambar QR
+        </a>
       </div>
 
       <div>
@@ -254,10 +287,10 @@ export default function PaymentView({ orderId }: { orderId: string }) {
         </div>
 
         {order.expires_at && !waiting && (
-          <p className="mt-3 text-sm text-slate-600">
-            <span className="inline-flex items-center gap-1.5"><Timer size={16} className="text-amber-600" /> Sisa waktu bayar <b className="tabular-nums">{countdown}</b></span>
-            <span className="block">Bayar sebelum <b>{fmtDateTime(order.expires_at)}</b>. Setelah itu pesanan dibatalkan.</span>
-          </p>
+          <div className="mt-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <span className="inline-flex items-center gap-1.5"><Timer size={18} className="text-amber-600" /> Sisa waktu bayar <b className="text-base tabular-nums">{countdown}</b></span>
+            <span className="mt-0.5 block">Bayar sebelum <b>{fmtDateTime(order.expires_at)} WIB</b>. Setelah itu pesanan dibatalkan.</span>
+          </div>
         )}
 
         {order.status === "pending" && order.reject_reason && (
@@ -273,19 +306,47 @@ export default function PaymentView({ orderId }: { orderId: string }) {
         )}
 
         <div className="mt-5">
-          <label className="block text-sm font-medium text-slate-700">
+          <p className="text-sm font-medium text-slate-700">
             {waiting ? "Kirim ulang bukti pembayaran" : "Unggah bukti pembayaran (JPG, PNG, WEBP, maks. 3 MB)"}
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              className="mt-2 block w-full text-sm"
-            />
-          </label>
+          </p>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
+            className="hidden"
+          />
+          {file && preview ? (
+            <div className="mt-2 flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={preview} alt="Pratinjau bukti pembayaran" className="h-16 w-16 rounded-lg object-cover" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-slate-800">{file.name}</p>
+                <p className="text-xs text-slate-500">{(file.size / 1024).toFixed(0)} KB</p>
+                <button type="button" onClick={() => fileInputRef.current?.click()} className="mt-1 text-sm font-semibold text-emerald-700 hover:underline">Ganti gambar</button>
+              </div>
+              <button type="button" aria-label="Hapus gambar bukti" onClick={() => pickFile(null)} className="rounded-full border border-slate-300 p-1.5 text-slate-600 hover:border-red-400 hover:text-red-600">
+                <X size={16} />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={(e) => { e.preventDefault(); setDragOver(false); pickFile(e.dataTransfer.files?.[0] ?? null); }}
+              className={`mt-2 flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-sm ${dragOver ? "border-emerald-500 bg-emerald-50 text-emerald-800" : "border-slate-300 bg-white text-slate-600 hover:border-emerald-500 hover:text-emerald-800"}`}
+            >
+              <ImagePlus size={28} />
+              <span className="font-semibold">Pilih gambar bukti</span>
+              <span className="text-xs">atau seret dan letakkan gambar di sini</span>
+            </button>
+          )}
           <button
             onClick={submitProof}
             disabled={!file || busy}
-            className="mt-3 w-full rounded-lg bg-emerald-600 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+            className="mt-3 w-full rounded-lg bg-emerald-600 py-3 font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:hover:bg-slate-200"
           >
             {busy ? "Mengunggah..." : "Kirim bukti pembayaran"}
           </button>
