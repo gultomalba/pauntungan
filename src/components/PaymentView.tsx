@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { formatRupiah } from "@/lib/products";
 import { waLink } from "@/lib/company";
-import { fmtDate, remainingLabel, type MyAccessStatus } from "@/lib/access";
+import { fmtDate, fmtDateTime, remainingLabel, type MyAccessStatus } from "@/lib/access";
+import { Check, Copy, MessageCircle, Timer } from "lucide-react";
 
 type Order = {
   id: string;
@@ -18,6 +19,7 @@ type Order = {
   unique_code: number;
   status: string;
   expires_at: string | null;
+  created_at: string | null;
   reject_reason: string | null;
   groups: { products: { name: string } | null } | null;
 };
@@ -30,6 +32,14 @@ export default function PaymentView({ orderId }: { orderId: string }) {
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [accessLoaded, setAccessLoaded] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
 
   const load = useCallback(async () => {
     const supabase = createClient();
@@ -43,7 +53,7 @@ export default function PaymentView({ orderId }: { orderId: string }) {
     const { data } = await supabase
       .from("orders")
       .select(
-        "id, amount, dp_percent, dp_amount, stage, paid_amount, unique_code, status, expires_at, reject_reason, groups(products(name))"
+        "id, amount, dp_percent, dp_amount, stage, paid_amount, unique_code, status, expires_at, created_at, reject_reason, groups(products(name))"
       )
       .eq("id", orderId)
       .maybeSingle();
@@ -56,6 +66,9 @@ export default function PaymentView({ orderId }: { orderId: string }) {
     if (loaded.status === "paid") {
       const { data: status } = await supabase.rpc("get_my_access_status", { p_order_id: orderId });
       if (status) setAccess(status as MyAccessStatus);
+      setAccessLoaded(true);
+    } else {
+      setAccessLoaded(true);
     }
   }, [orderId, router]);
 
@@ -114,65 +127,100 @@ export default function PaymentView({ orderId }: { orderId: string }) {
   const isFull = order.dp_percent === 100;
   const title = order.stage === "settlement" ? "Bayar pelunasan" : isFull ? "Bayar lunas" : `Bayar DP ${order.dp_percent}%`;
 
+  const statusLabel: Record<string, string> = {
+    pending: "Menunggu pembayaran",
+    awaiting_verification: "Menunggu verifikasi",
+    dp_paid: "DP terverifikasi",
+    paid: "Lunas",
+    cancelled: "Dibatalkan",
+    refunded: "Dikembalikan",
+  };
+  const contextCard = (
+    <div className="mb-6 rounded-xl border border-slate-200 bg-white p-5">
+      <p className="text-sm font-semibold text-slate-500">Ringkasan pesanan</p>
+      <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+        <div><dt className="text-slate-500">Produk</dt><dd className="font-semibold text-slate-900">{name}</dd></div>
+        <div><dt className="text-slate-500">Nomor pesanan</dt><dd className="font-semibold text-slate-900">#{order.id.slice(0, 8)}</dd></div>
+        <div><dt className="text-slate-500">Total harga</dt><dd className="font-semibold text-slate-900">{formatRupiah(order.amount)}</dd></div>
+        <div><dt className="text-slate-500">Sudah dibayar</dt><dd className="font-semibold text-slate-900">{formatRupiah(order.paid_amount)}</dd></div>
+        <div><dt className="text-slate-500">Tahap / status</dt><dd className="font-semibold text-slate-900">{order.stage === "settlement" ? "Pelunasan" : isFull ? "Lunas" : `DP ${order.dp_percent}%`} · {statusLabel[order.status] ?? order.status}</dd></div>
+        {order.created_at && (<div><dt className="text-slate-500">Dipesan pada</dt><dd className="font-semibold text-slate-900">{fmtDateTime(order.created_at)}</dd></div>)}
+        {order.expires_at && order.status !== "paid" && (<div><dt className="text-slate-500">Batas bayar</dt><dd className="font-semibold text-slate-900">{fmtDateTime(order.expires_at)}</dd></div>)}
+      </dl>
+    </div>
+  );
+  const waButton = (
+    <a href={waLink(`Halo pa(un)tungan, saya mau bertanya soal pesanan ${order.id.slice(0, 8)} (${name}).`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700">
+      <MessageCircle size={18} /> Hubungi admin via WhatsApp
+    </a>
+  );
+  const ordersButton = (
+    <Link href="/pesanan" className="inline-block rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-800 hover:border-emerald-600 hover:text-emerald-700">Ke pesanan saya</Link>
+  );
+
   if (order.status === "paid") {
+    if (!accessLoaded) {
+      return (<div>{contextCard}<div className="animate-pulse rounded-xl border border-slate-200 bg-white p-6 text-center"><p className="font-semibold text-slate-600">Memuat status...</p><div className="mx-auto mt-4 h-3 w-2/3 rounded bg-slate-200" /><div className="mx-auto mt-2 h-3 w-1/2 rounded bg-slate-200" /></div></div>);
+    }
     const accessActive = access?.state === "active" && access.expires_at;
+    const revoked = access?.state === "revoked";
+    const expired = access?.state === "expired";
+    const panel = accessActive
+      ? { cls: "border-emerald-200 bg-emerald-50", head: "text-emerald-800", body: "text-emerald-700", title: "Pembayaran lunas dikonfirmasi", text: `Aksesmu sudah tersedia, berlaku s.d. ${fmtDate(access!.expires_at!)} (${remainingLabel(access!.expires_at!)}).` }
+      : revoked
+        ? { cls: "border-red-200 bg-red-50", head: "text-red-800", body: "text-red-700", title: "Akses pesanan ini sudah dicabut", text: "Pembayaranmu sudah lunas, tetapi akses untuk pesanan ini sudah dicabut. Hubungi admin lewat WhatsApp bila perlu penjelasan." }
+        : expired
+          ? { cls: "border-amber-200 bg-amber-50", head: "text-amber-800", body: "text-amber-700", title: "Masa berlaku akses sudah berakhir", text: "Silakan pesan lagi untuk memperpanjang langgananmu." }
+          : { cls: "border-sky-200 bg-sky-50", head: "text-sky-800", body: "text-sky-700", title: "Pembayaran lunas, akses sedang disiapkan", text: "Kami kabari lewat WhatsApp begitu siap, lalu akses bisa dibuka dari halaman ini." };
     return (
-      <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-6 text-center">
-        <p className="text-lg font-bold text-emerald-800">Pembayaran lunas dikonfirmasi</p>
-        <p className="mt-1 text-sm text-emerald-700">
-          {name}.{" "}
-          {accessActive
-            ? `Aksesmu sudah tersedia, berlaku s.d. ${fmtDate(access.expires_at!)} (${remainingLabel(access.expires_at!)}).`
-            : access?.state === "expired"
-              ? "Masa berlaku akses sudah berakhir. Silakan pesan lagi untuk memperpanjang."
-              : access?.state === "revoked"
-                ? "Akses pesanan ini sudah dicabut. Hubungi admin lewat WhatsApp bila perlu penjelasan."
-                : "Akses sedang disiapkan. Kami kabari lewat WhatsApp begitu siap, lalu akses bisa dibuka dari halaman ini."}
-        </p>
-        <div className="mt-4 flex flex-wrap justify-center gap-4">
-          {accessActive && (
-            <Link
-              href={`/pesanan/${order.id}/akses`}
-              className="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700"
-            >
-              Lihat akses
-            </Link>
-          )}
-          <Link href="/pesanan" className="inline-block py-2 font-semibold text-emerald-800 hover:underline">
-            Ke pesanan saya
-          </Link>
+      <div>{contextCard}
+        <div className={`rounded-xl border p-6 text-center ${panel.cls}`}>
+          <p className={`text-lg font-bold ${panel.head}`}>{panel.title}</p>
+          <p className={`mt-1 text-sm ${panel.body}`}>{name}. {panel.text}</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-3">
+            {accessActive && (<Link href={`/pesanan/${order.id}/akses`} className="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700">Lihat akses</Link>)}
+            {waButton}{ordersButton}
+          </div>
         </div>
       </div>
     );
   }
   if (order.status === "dp_paid") {
     return (
-      <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-6 text-center">
-        <p className="text-lg font-bold text-emerald-800">DP terverifikasi</p>
-        <p className="mt-1 text-sm text-emerald-700">
-          {name}. Sisa pembayaran {formatRupiah(order.amount - order.paid_amount)} akan ditagih setelah akun siap.
-          Kami akan menghubungimu lewat WhatsApp.
-        </p>
-        <Link href="/pesanan" className="mt-4 inline-block font-semibold text-emerald-800 hover:underline">
-          Ke pesanan saya
-        </Link>
+      <div>{contextCard}
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-6 text-center">
+          <p className="text-lg font-bold text-emerald-800">DP terverifikasi</p>
+          <p className="mt-1 text-sm text-emerald-700">{name}. Sisa pembayaran {formatRupiah(order.amount - order.paid_amount)} akan ditagih setelah akun siap. Kami akan menghubungimu lewat WhatsApp.</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-3">{waButton}{ordersButton}</div>
+        </div>
       </div>
     );
   }
   if (order.status === "cancelled" || order.status === "refunded") {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6 text-center">
-        <p className="font-semibold text-slate-800">Pesanan ini sudah tidak aktif (dibatalkan, kedaluwarsa, atau dikembalikan).</p>
-        <Link href="/#katalog" className="mt-3 inline-block font-semibold text-emerald-700 hover:underline">
-          Pesan lagi
-        </Link>
+      <div>{contextCard}
+        <div className="rounded-xl border border-slate-200 bg-white p-6 text-center">
+          <p className="font-semibold text-slate-800">Pesanan ini sudah tidak aktif (dibatalkan, kedaluwarsa, atau dikembalikan).</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-3">{waButton}<Link href="/#katalog" className="inline-block rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700">Pesan lagi</Link>{ordersButton}</div>
+        </div>
       </div>
     );
   }
 
   const waiting = order.status === "awaiting_verification";
 
+  const remainMs = order.expires_at ? new Date(order.expires_at).getTime() - now : 0;
+  const countdown = remainMs > 0 ? [Math.floor(remainMs/3600000), Math.floor(remainMs/60000)%60, Math.floor(remainMs/1000)%60].map((n)=>String(n).padStart(2,"0")).join(":") : "00:00:00";
+  async function copyAmount() {
+    try { await navigator.clipboard.writeText(String(total)); setCopied(true); setTimeout(()=>setCopied(false),2000); } catch { setCopied(false); }
+  }
   return (
+    <div>{contextCard}
+    <ol className="mb-6 grid gap-3 text-sm sm:grid-cols-3">
+      {["Pindai QRIS di bawah ini", `Bayar nominal persis ${formatRupiah(total)}`, "Unggah bukti pembayaran"].map((step,i)=>(
+        <li key={step} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-600 font-bold text-white">{i+1}</span>{step}</li>
+      ))}
+    </ol>
     <div className="grid gap-8 md:grid-cols-2">
       <div className="rounded-xl border border-slate-200 bg-white p-5 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -186,7 +234,8 @@ export default function PaymentView({ orderId }: { orderId: string }) {
 
         <div className="mt-4 rounded-xl bg-emerald-50 p-4">
           <p className="text-sm text-emerald-800">Nominal yang harus dibayar</p>
-          <p className="text-3xl font-extrabold text-emerald-900">{formatRupiah(total)}</p>
+          <div className="flex flex-wrap items-center gap-3"><p className="text-3xl font-extrabold text-emerald-900">{formatRupiah(total)}</p>
+          <button type="button" onClick={copyAmount} className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-sm font-semibold text-emerald-800 hover:border-emerald-600">{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? "Tersalin" : "Salin nominal"}</button></div>
           <p className="mt-1 text-xs text-emerald-800">
             {formatRupiah(due)} + kode unik {order.unique_code}. Bayar <b>tepat sesuai nominal</b>, termasuk kode unik,
             agar pembayaranmu bisa kami cocokkan.
@@ -203,9 +252,8 @@ export default function PaymentView({ orderId }: { orderId: string }) {
 
         {order.expires_at && !waiting && (
           <p className="mt-3 text-sm text-slate-600">
-            Bayar sebelum{" "}
-            <b>{new Date(order.expires_at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}</b>.
-            Setelah itu pesanan dibatalkan.
+            <span className="inline-flex items-center gap-1.5"><Timer size={16} className="text-amber-600" /> Sisa waktu bayar <b className="tabular-nums">{countdown}</b></span>
+            <span className="block">Bayar sebelum <b>{fmtDateTime(order.expires_at)}</b>. Setelah itu pesanan dibatalkan.</span>
           </p>
         )}
 
@@ -250,6 +298,7 @@ export default function PaymentView({ orderId }: { orderId: string }) {
           Ada kendala? Hubungi kami via WhatsApp
         </a>
       </div>
+    </div>
     </div>
   );
 }

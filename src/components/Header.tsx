@@ -14,28 +14,31 @@ export default function Header() {
   const router = useRouter();
   const [loggedIn, setLoggedIn] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [identity, setIdentity] = useState<string | null>(null);
   const [searchText, setSearchText] = useState("");
 
   useEffect(() => {
     const supabase = createClient();
 
-    async function checkUser(userId: string | undefined) {
-      setLoggedIn(!!userId);
-      if (!userId) {
+    async function checkUser(user: { id: string; email?: string } | undefined) {
+      setLoggedIn(!!user);
+      if (!user) {
         setIsAdmin(false);
+        setIdentity(null);
         return;
       }
       const { data } = await supabase
         .from("profiles")
-        .select("role")
-        .eq("id", userId)
+        .select("role, full_name")
+        .eq("id", user.id)
         .maybeSingle();
       setIsAdmin(data?.role === "admin");
+      setIdentity(data?.full_name || user.email || null);
     }
 
-    supabase.auth.getUser().then(({ data }) => checkUser(data.user?.id));
+    supabase.auth.getUser().then(({ data }) => checkUser(data.user ?? undefined));
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      checkUser(session?.user?.id);
+      checkUser(session?.user);
     });
     return () => sub.subscription.unsubscribe();
   }, []);
@@ -105,6 +108,12 @@ export default function Header() {
             <Package size={20} />
             <span className="hidden text-[11px] sm:block">Pesanan</span>
           </Link>
+          {loggedIn && identity && (
+            <span className="hidden max-w-[140px] items-center gap-2 px-2 sm:flex" title={identity}>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-sm font-bold text-white">{identity.trim().charAt(0).toUpperCase()}</span>
+              <span className="truncate text-xs font-semibold text-slate-700">{identity}</span>
+            </span>
+          )}
           {loggedIn ? (
             <button onClick={logout} className={itemClass}>
               <LogOut size={20} />
