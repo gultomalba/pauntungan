@@ -139,7 +139,17 @@ export default function PaymentView({ orderId }: { orderId: string }) {
       </div>
     );
   }
-  if (!order) return <p className="text-slate-500">Memuat...</p>;
+  if (!order) return (
+    <div className="animate-pulse" aria-label="Memuat halaman pembayaran">
+      <div className="grid gap-3 sm:grid-cols-3">
+        {[0, 1, 2].map((i) => (<div key={i} className="h-16 rounded-xl border border-slate-200 bg-white" />))}
+      </div>
+      <div className="mt-6 grid gap-8 md:grid-cols-2">
+        <div className="rounded-xl border border-slate-200 bg-white p-5"><div className="mx-auto aspect-[3/4] w-full max-w-xs rounded-lg bg-slate-200" /><div className="mx-auto mt-4 h-3 w-2/3 rounded bg-slate-200" /></div>
+        <div className="text-center"><div className="mx-auto h-7 w-1/2 rounded bg-slate-200" /><div className="mx-auto mt-3 h-4 w-1/3 rounded bg-slate-200" /><div className="mt-4 rounded-xl bg-emerald-50 p-4"><div className="mx-auto h-4 w-1/2 rounded bg-slate-200" /><div className="mx-auto mt-3 h-9 w-2/3 rounded bg-slate-200" /></div><div className="mt-3 h-20 rounded-xl border border-amber-200 bg-amber-50" /><div className="mt-5 h-36 rounded-xl border-2 border-dashed border-slate-200 bg-white" /><div className="mt-3 h-12 rounded-lg bg-slate-200" /></div>
+      </div>
+    </div>
+  );
 
   const name = order.groups?.products?.name ?? "Layanan";
   const due = order.stage === "dp" ? order.dp_amount : order.amount - order.dp_amount;
@@ -241,7 +251,7 @@ export default function PaymentView({ orderId }: { orderId: string }) {
   return (
     <div>
     <ol className="mb-6 grid gap-3 text-sm sm:grid-cols-3">
-      {["Pindai QRIS di bawah ini", `Bayar nominal persis ${formatRupiah(total)}`, "Unggah bukti pembayaran"].map((step,i)=>(
+      {["Pindai QRIS", `Bayar nominal persis ${formatRupiah(total)}`, "Unggah bukti pembayaran"].map((step,i)=>(
         <li key={step} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-600 font-bold text-white">{i+1}</span>{step}</li>
       ))}
     </ol>
@@ -350,6 +360,7 @@ export default function PaymentView({ orderId }: { orderId: string }) {
           >
             {busy ? "Mengunggah..." : "Kirim bukti pembayaran"}
           </button>
+          {!file && <p className="mt-2 text-xs text-slate-500">Pilih gambar bukti dulu untuk mengirim.</p>}
           {error && <p className="mt-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         </div>
 
