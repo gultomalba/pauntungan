@@ -10,7 +10,7 @@ export default function Footer() {
           <h2 className="text-2xl font-bold sm:text-3xl">Mulai patungan hari ini</h2>
           <p className="mt-2 text-emerald-50">Pilih layanan, pesan kursimu, dan bayar bagianmu saja.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <a href="#katalog" className="rounded-lg bg-white px-6 py-3 font-semibold text-emerald-700 hover:bg-emerald-50">
+            <a href="/#katalog" className="rounded-lg bg-white px-6 py-3 font-semibold text-emerald-700 hover:bg-emerald-50">
               Pilih layanan
             </a>
             <a

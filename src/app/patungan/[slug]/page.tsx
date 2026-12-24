@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Header from "@/components/Header";
 import ProductDetail from "@/components/ProductDetail";
+import Footer from "@/components/Footer";
 
 async function Detail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -20,6 +21,7 @@ export default function ProductPage({
           <Detail params={params} />
         </Suspense>
       </main>
+      <Footer />
     </div>
   );
 }

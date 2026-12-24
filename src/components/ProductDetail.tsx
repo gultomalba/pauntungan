@@ -7,8 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 import { formatRupiah } from "@/lib/products";
 import { getProductDescription } from "@/lib/productDescriptions";
 import { getProductBenefits } from "@/lib/productBenefits";
-import { waLink } from "@/lib/company";
-import { Check, KeyRound, Users } from "lucide-react";
+import { company, waLink } from "@/lib/company";
+import { Check, ChevronDown, Flame, KeyRound, Users } from "lucide-react";
 import ProductLogo from "@/components/ProductLogo";
 
 const DELIVERY_LABELS: Record<string, string> = {
@@ -28,6 +28,15 @@ type Detail = {
   delivery_type: string | null;
 };
 type Group = { id: string; seats_total: number };
+type Related = {
+  id: string;
+  slug: string;
+  name: string;
+  price_per_seat: number;
+  period: "bulan" | "tahun";
+  logo_url: string | null;
+  is_popular: boolean;
+};
 
 export default function ProductDetail({ slug }: { slug: string }) {
   const router = useRouter();
@@ -40,6 +49,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
   const [terms, setTerms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [related, setRelated] = useState<Related[]>([]);
 
   useEffect(() => {
     const supabase = createClient();
@@ -67,6 +77,52 @@ export default function ProductDetail({ slug }: { slug: string }) {
       setProduct(p as Detail);
       setGroup(g as Group | null);
       setState("ready");
+
+      // Produk serupa: utamakan kata kunci/kategori yang sama dan jenis
+      // pengiriman yang sama, sisanya diisi produk populer.
+      const { data: pool } = await supabase
+        .from("products")
+        .select(
+          "id, slug, name, description, price_per_seat, period, logo_url, is_popular, delivery_type",
+        )
+        .eq("is_active", true)
+        .neq("slug", slug)
+        .order("is_popular", { ascending: false })
+        .limit(200);
+      if (pool) {
+        const stop = new Set([
+          "premium", "pro", "plus", "plan", "paket", "akun", "langganan",
+          "untuk", "yang", "dan", "dengan", "versi", "aplikasi", "layanan",
+        ]);
+        const words = (text: string) =>
+          new Set(
+            text
+              .toLowerCase()
+              .replace(/[^a-z0-9\s]/g, " ")
+              .split(/\s+/)
+              .filter((w) => w.length > 2 && !stop.has(w)),
+          );
+        const mine = words(
+          `${p.name} ${p.description ?? getProductDescription(slug, p.name)}`,
+        );
+        const firstWord = p.name.toLowerCase().split(/\s+/)[0];
+        const scored = pool
+          .map((item, index) => {
+            const theirs = words(
+              `${item.name} ${item.description ?? getProductDescription(item.slug, item.name)}`,
+            );
+            let score = 0;
+            for (const w of theirs) if (mine.has(w)) score += 2;
+            if (item.name.toLowerCase().split(/\s+/)[0] === firstWord)
+              score += 5;
+            if (p.delivery_type && item.delivery_type === p.delivery_type)
+              score += 1;
+            if (item.is_popular) score += 1;
+            return { item, score, index };
+          })
+          .sort((a, b) => b.score - a.score || a.index - b.index);
+        setRelated(scored.slice(0, 8).map((s) => s.item as Related));
+      }
     })();
   }, [slug]);
 
@@ -116,6 +172,45 @@ export default function ProductDetail({ slug }: { slug: string }) {
   const per = product.period === "tahun" ? "tahun" : "bulan";
   const optionClass = (active: boolean) =>
     `block cursor-pointer rounded-lg border p-3 text-sm ${active ? "border-emerald-600 bg-emerald-50" : "border-slate-300 bg-white"}`;
+
+  const accessAnswer =
+    product.delivery_type === "invite"
+      ? `Setelah pembayaranmu terverifikasi admin, undangan ${product.name} dikirim ke email yang kamu daftarkan. Terima undangannya, lalu aksesmu aktif di akunmu sendiri. Kamu juga bisa melihat statusnya dari halaman pesanan setelah masuk akun pa(un)tungan.`
+      : product.delivery_type === "activation_link"
+        ? `Setelah pembayaranmu terverifikasi admin, link aktivasi ${product.name} kami kirim langsung di situs ini dan bisa kamu buka dari halaman pesanan setelah masuk akun. Klik linknya untuk mengaktifkan aksesmu.`
+        : product.delivery_type === "manual"
+          ? `Setelah pembayaranmu terverifikasi admin, akses ${product.name} kami siapkan dan kirim langsung di situs ini — kamu bisa membukanya dari halaman pesanan setelah masuk akun. Kalau ada langkah tambahan, admin akan memandumu lewat WhatsApp.`
+          : `Setelah pembayaranmu terverifikasi admin, kredensial akun bersama ${product.name} kami kirim langsung di situs ini. Kamu bisa membukanya dari halaman pesanan setelah masuk akun pa(un)tungan — kredensial tidak kami kirim lewat WhatsApp.`;
+  const passwordAnswer =
+    product.delivery_type === "invite"
+      ? `Karena akses ${product.name} masuk ke akunmu sendiri lewat undangan, kata sandi akunmu tetap kamu yang pegang. Jangan bagikan kata sandimu ke siapa pun, termasuk admin — admin tidak pernah memintanya.`
+      : `Tidak boleh. Akun ${product.name} ini dipakai bersama anggota grup lain, jadi mengganti kata sandi akan mengeluarkan anggota lain dan aksesmu bisa dicabut. Kalau kamu butuh akun pribadi yang kata sandinya bebas kamu atur, hubungi admin lewat WhatsApp untuk dibantu carikan pilihan lain.`;
+  const faqs: { q: string; a: string }[] = [
+    {
+      q: `Bagaimana cara mendapatkan akses ${product.name} setelah membayar?`,
+      a: accessAnswer,
+    },
+    {
+      q: `Apakah saya bisa mengganti kata sandi akun ${product.name} setelah bergabung?`,
+      a: passwordAnswer,
+    },
+    {
+      q: `Ke mana saya harus melapor jika akses ${product.name} mengalami kendala login?`,
+      a: `Hubungi admin lewat WhatsApp ${company.whatsappDisplay} dan sebutkan nama layanan serta nomor pesananmu. Jangan mengubah pengaturan akun sendiri — admin akan memeriksa dan, kalau akunnya bermasalah, menyiapkan penggantinya untukmu.`,
+    },
+    {
+      q: `Metode pembayaran apa saja yang bisa dipakai untuk memesan slot ${product.name}?`,
+      a: `Pembayaran lewat QRIS, bisa dipindai dari aplikasi bank atau dompet digital apa pun. Kamu bisa bayar DP 20% dulu lalu melunasi sisanya saat akun siap, atau langsung bayar lunas. Nominalnya memuat kode unik 1-99 supaya pembayaranmu mudah kami cocokkan, dan batas pembayaran pertama 6 jam sejak pesanan dibuat.`,
+    },
+    {
+      q: `Kapan masa berlaku ${product.name} mulai dihitung, dan bagaimana jika akun tidak bisa disediakan?`,
+      a: `Masa berlaku dihitung sejak akses dikirim ke kamu, bukan sejak kamu membayar. Kalau kami gagal menyediakan akun, pembayaran atau DP kamu dikembalikan penuh.`,
+    },
+    {
+      q: `Bagaimana cara memperpanjang langganan ${product.name} setelah masa berlakunya habis?`,
+      a: `Perpanjangan dilakukan lewat pesanan baru untuk ${product.name} sebelum masa berlakumu habis, supaya kursimu di grup berikutnya aman. Akses lama tidak diperpanjang otomatis, jadi jangan menunggu sampai benar-benar habis.`,
+    },
+  ];
 
   const benefits = getProductBenefits(slug, product.name);
   const deliveryLabel = product.delivery_type
@@ -330,6 +425,67 @@ export default function ProductDetail({ slug }: { slug: string }) {
           )}
         </div>
       </div>
+
+      {related.length > 0 && (
+        <section className="mt-12">
+          <h2 className="text-xl font-extrabold text-slate-900">
+            Produk Serupa
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Rekomendasi patungan lain yang mungkin kamu suka.
+          </p>
+          <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {related.map((item) => (
+              <Link
+                key={item.id}
+                href={`/patungan/${item.slug}`}
+                className="group rounded-xl border border-slate-200 bg-white p-3 transition hover:border-emerald-300 hover:shadow-sm"
+              >
+                <div className="relative">
+                  <ProductLogo name={item.name} logoUrl={item.logo_url} />
+                  {item.is_popular && (
+                    <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                      <Flame className="h-3 w-3" aria-hidden />
+                      Populer
+                    </span>
+                  )}
+                </div>
+                <p className="mt-3 line-clamp-2 font-bold text-slate-900 group-hover:text-emerald-700">
+                  {item.name}
+                </p>
+                <p className="mt-1 text-sm text-slate-600">
+                  {formatRupiah(item.price_per_seat)}
+                  <span className="text-slate-400">
+                    /{item.period === "tahun" ? "Tahun" : "Bulan"}
+                  </span>
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="mt-12">
+        <h2 className="text-xl font-extrabold text-slate-900">
+          Pertanyaan yang Sering Diajukan
+        </h2>
+        <div className="mt-5 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+          {faqs.map((faq) => (
+            <details key={faq.q} className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-slate-800 [&::-webkit-details-marker]:hidden">
+                {faq.q}
+                <ChevronDown
+                  className="h-5 w-5 shrink-0 text-slate-400 transition group-open:rotate-180"
+                  aria-hidden
+                />
+              </summary>
+              <p className="px-5 pb-5 text-sm leading-relaxed text-slate-600">
+                {faq.a}
+              </p>
+            </details>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
