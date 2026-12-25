@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getAllActiveProducts } from "@/lib/productsServer";
+import { CATEGORIES } from "@/lib/categories";
 import { absoluteUrl } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -11,6 +12,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 1,
     },
+    ...CATEGORIES.map((category) => ({
+      url: absoluteUrl(`/kategori/${category.slug}`),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
     {
       url: absoluteUrl("/syarat-ketentuan"),
       changeFrequency: "monthly",

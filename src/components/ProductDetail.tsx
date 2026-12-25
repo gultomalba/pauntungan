@@ -5,9 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { formatRupiah } from "@/lib/products";
-import { getProductDescription } from "@/lib/productDescriptions";
-import { getProductBenefits } from "@/lib/productBenefits";
-import { company, waLink } from "@/lib/company";
+import { waLink } from "@/lib/company";
 import {
   Check,
   ChevronDown,
@@ -17,11 +15,11 @@ import {
   Users,
 } from "lucide-react";
 import ProductLogo from "@/components/ProductLogo";
-import {
-  pickRelatedProducts,
-  type RelatedPoolItem,
-  type RelatedProduct,
+import type {
+  RelatedPoolItem,
+  RelatedProduct,
 } from "@/lib/relatedProducts";
+import { getProductFaqs } from "@/lib/productFaqs";
 
 const DELIVERY_LABELS: Record<string, string> = {
   shared_account: "Akun bersama",
@@ -46,6 +44,8 @@ export default function ProductDetail({
   initialProduct,
   initialGroup,
   initialRelated,
+  initialBenefits,
+  category,
 }: {
   slug: string;
   // Data awal dari server supaya isi halaman ada di HTML pertama.
@@ -53,6 +53,10 @@ export default function ProductDetail({
   initialProduct?: Detail | null;
   initialGroup?: ProductGroup | null;
   initialRelated?: RelatedProduct[];
+  // Manfaat dipilih di server supaya data 999 produk tidak ikut
+  // terunduh di browser pembeli.
+  initialBenefits?: string[];
+  category?: { slug: string; name: string } | null;
 }) {
   const router = useRouter();
   const [product, setProduct] = useState<Detail | null>(
@@ -75,6 +79,10 @@ export default function ProductDetail({
   const [related, setRelated] = useState<RelatedProduct[]>(
     initialRelated ?? [],
   );
+  const [benefits, setBenefits] = useState<string[]>(initialBenefits ?? []);
+  const [fallbackDescription, setFallbackDescription] = useState<
+    string | null
+  >(null);
 
   useEffect(() => {
     // Data server sudah lengkap, tidak perlu mengambil ulang di browser.
@@ -112,6 +120,9 @@ export default function ProductDetail({
             .order("is_popular", { ascending: false })
             .limit(200);
           if (pool) {
+            const { pickRelatedProducts } = await import(
+              "@/lib/relatedProducts"
+            );
             setRelated(
               pickRelatedProducts(
                 {
@@ -166,8 +177,23 @@ export default function ProductDetail({
       setGroup(g as ProductGroup | null);
       setState("ready");
 
+      // Jalur cadangan tanpa data server: data deskripsi dan manfaat
+      // 999 produk dimuat terpisah hanya saat benar-benar dibutuhkan,
+      // bukan ikut bundle awal halaman produk.
+      const [{ getProductDescription }, { getProductBenefits }] =
+        await Promise.all([
+          import("@/lib/productDescriptions"),
+          import("@/lib/productBenefits"),
+        ]);
+      if (!p.description)
+        setFallbackDescription(getProductDescription(slug, p.name));
+      setBenefits(getProductBenefits(slug, p.name));
+
       const { data: pool } = await poolPromise;
       if (pool) {
+        const { pickRelatedProducts } = await import(
+          "@/lib/relatedProducts"
+        );
         setRelated(
           pickRelatedProducts(
             { slug, name: p.name, description: p.description, delivery_type: p.delivery_type },
@@ -225,46 +251,8 @@ export default function ProductDetail({
   const optionClass = (active: boolean) =>
     `block min-h-11 cursor-pointer border p-4 text-sm leading-6 transition ${active ? "border-[#024524] bg-[#eef5e4] shadow-[4px_4px_0_#d9e8c7]" : "border-[#c9c0aa] bg-white hover:border-[#024524]"}`;
 
-  const accessAnswer =
-    product.delivery_type === "invite"
-      ? `Setelah pembayaranmu terverifikasi admin, undangan ${product.name} dikirim ke email yang kamu daftarkan. Terima undangannya, lalu aksesmu aktif di akunmu sendiri. Kamu juga bisa melihat statusnya dari halaman pesanan setelah masuk akun pa(un)tungan.`
-      : product.delivery_type === "activation_link"
-        ? `Setelah pembayaranmu terverifikasi admin, link aktivasi ${product.name} kami kirim langsung di situs ini dan bisa kamu buka dari halaman pesanan setelah masuk akun. Klik linknya untuk mengaktifkan aksesmu.`
-        : product.delivery_type === "manual"
-          ? `Setelah pembayaranmu terverifikasi admin, akses ${product.name} kami siapkan dan kirim langsung di situs ini. Kamu bisa membukanya dari halaman pesanan setelah masuk akun. Kalau ada langkah tambahan, admin akan memandumu lewat WhatsApp.`
-          : `Setelah pembayaranmu terverifikasi admin, kredensial akun bersama ${product.name} kami kirim langsung di situs ini. Kamu bisa membukanya dari halaman pesanan setelah masuk akun pa(un)tungan. Kredensial tidak kami kirim lewat WhatsApp.`;
-  const passwordAnswer =
-    product.delivery_type === "invite"
-      ? `Karena akses ${product.name} masuk ke akunmu sendiri lewat undangan, kata sandi akunmu tetap kamu yang pegang. Jangan bagikan kata sandimu ke siapa pun, termasuk admin. Admin tidak pernah memintanya.`
-      : `Tidak boleh. Akun ${product.name} ini dipakai bersama anggota grup lain, jadi mengganti kata sandi akan mengeluarkan anggota lain dan aksesmu bisa dicabut. Kalau kamu butuh akun pribadi yang kata sandinya bebas kamu atur, hubungi admin lewat WhatsApp untuk dibantu carikan pilihan lain.`;
-  const faqs: { q: string; a: string }[] = [
-    {
-      q: `Bagaimana cara mendapatkan akses ${product.name} setelah membayar?`,
-      a: accessAnswer,
-    },
-    {
-      q: `Apakah saya bisa mengganti kata sandi akun ${product.name} setelah bergabung?`,
-      a: passwordAnswer,
-    },
-    {
-      q: `Ke mana saya harus melapor jika akses ${product.name} mengalami kendala login?`,
-      a: `Hubungi admin lewat WhatsApp ${company.whatsappDisplay} dan sebutkan nama layanan serta nomor pesananmu. Jangan mengubah pengaturan akun sendiri. Admin akan memeriksa dan, kalau akunnya bermasalah, menyiapkan penggantinya untukmu.`,
-    },
-    {
-      q: `Metode pembayaran apa saja yang bisa dipakai untuk memesan slot ${product.name}?`,
-      a: `Pembayaran lewat QRIS, bisa dipindai dari aplikasi bank atau dompet digital apa pun. Kamu bisa bayar DP 20% dulu lalu melunasi sisanya saat akun siap, atau langsung bayar lunas. Nominalnya memuat kode unik 1-99 supaya pembayaranmu mudah kami cocokkan, dan batas pembayaran pertama 6 jam sejak pesanan dibuat.`,
-    },
-    {
-      q: `Kapan masa berlaku ${product.name} mulai dihitung, dan bagaimana jika akun tidak bisa disediakan?`,
-      a: `Masa berlaku dihitung sejak akses dikirim ke kamu, bukan sejak kamu membayar. Kalau kami gagal menyediakan akun, pembayaran atau DP kamu dikembalikan penuh.`,
-    },
-    {
-      q: `Bagaimana cara memperpanjang langganan ${product.name} setelah masa berlakunya habis?`,
-      a: `Perpanjangan dilakukan lewat pesanan baru untuk ${product.name} sebelum masa berlakumu habis, supaya kursimu di grup berikutnya aman. Akses lama tidak diperpanjang otomatis, jadi jangan menunggu sampai benar-benar habis.`,
-    },
-  ];
+  const faqs = getProductFaqs(product.name, product.delivery_type);
 
-  const benefits = getProductBenefits(slug, product.name);
   const deliveryLabel = product.delivery_type
     ? DELIVERY_LABELS[product.delivery_type]
     : null;
@@ -281,12 +269,22 @@ export default function ProductDetail({
           />
         </div>
         <div>
-          <Link
-            href="/#katalog"
-            className="inline-flex min-h-11 items-center text-sm font-semibold text-[#43534a] underline decoration-[#83cd11] decoration-2 underline-offset-4 hover:text-[#024524]"
-          >
-            &larr; Semua layanan
-          </Link>
+          <span className="flex flex-wrap items-center gap-x-4">
+            <Link
+              href="/#katalog"
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-[#43534a] underline decoration-[#83cd11] decoration-2 underline-offset-4 hover:text-[#024524]"
+            >
+              &larr; Semua layanan
+            </Link>
+            {category && (
+              <Link
+                href={`/kategori/${category.slug}`}
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-[#43534a] underline decoration-[#83cd11] decoration-2 underline-offset-4 hover:text-[#024524]"
+              >
+                Kategori {category.name}
+              </Link>
+            )}
+          </span>
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-[#14231b]">
             {product.name}
           </h1>
@@ -314,7 +312,7 @@ export default function ProductDetail({
           </div>
 
           <p className="mt-4 max-w-2xl text-sm leading-6 text-[#43534a]">
-            {product.description ?? getProductDescription(slug, product.name)}
+            {product.description ?? fallbackDescription}
           </p>
         </div>
         </div>

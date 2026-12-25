@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { company, waLink } from "@/lib/company";
+import { CATEGORIES } from "@/lib/categories";
 
 export default function Footer({ hideCta = false }: { hideCta?: boolean }) {
   return (
@@ -44,6 +45,20 @@ export default function Footer({ hideCta = false }: { hideCta?: boolean }) {
             <p className="mt-3 max-w-sm leading-7">
               Langganan digital yang biayanya dibagi per kursi. Pesan dulu, bayar bagianmu saja.
             </p>
+            <nav aria-label="Kategori alat kerja" className="mt-4">
+              <p className="font-bold text-white">Kategori alat kerja</p>
+              <div className="mt-2 flex flex-col items-start">
+                {CATEGORIES.map((category) => (
+                  <Link
+                    key={category.slug}
+                    href={`/kategori/${category.slug}`}
+                    className="inline-flex min-h-11 items-center transition hover:text-white"
+                  >
+                    {category.name}
+                  </Link>
+                ))}
+              </div>
+            </nav>
           </div>
 
           <nav aria-label="Tautan hukum">

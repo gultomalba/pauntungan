@@ -6,6 +6,7 @@ import {
   type RelatedPoolItem,
   type RelatedProduct,
 } from "@/lib/relatedProducts";
+import { categoryForProduct, getCategory } from "@/lib/categories";
 
 // Pengambilan data katalog di server untuk SEO: nama, harga, dan isi
 // halaman produk harus sudah ada di HTML awal tanpa JavaScript.
@@ -222,4 +223,76 @@ async function fetchAllActiveProducts(): Promise<SitemapProduct[]> {
 export async function getAllActiveProducts(): Promise<SitemapProduct[]> {
   if (!supabaseServer()) return [];
   return fetchAllActiveProducts();
+}
+
+export type CategoryProduct = {
+  id: string;
+  slug: string;
+  name: string;
+  price_per_seat: number;
+  period: "bulan" | "tahun";
+  badge: string | null;
+  logo_url: string | null;
+  is_popular: boolean;
+};
+
+type CategoryResult = {
+  ok: boolean;
+  items: CategoryProduct[];
+  total: number;
+};
+
+async function fetchCategoryProducts(
+  categorySlug: string,
+): Promise<CategoryResult> {
+  "use cache";
+  cacheLife("minutes");
+  const supabase = supabaseServer();
+  if (!supabase) return { ok: false, items: [], total: 0 };
+  const category = getCategory(categorySlug);
+  if (!category) return { ok: false, items: [], total: 0 };
+  const all: CategoryProduct[] = [];
+  const pageSize = 1000;
+  try {
+    for (let from = 0; ; from += pageSize) {
+      const { data, error } = await supabase
+        .from("products")
+        .select(
+          "id, slug, name, price_per_seat, period, badge, logo_url, is_popular",
+        )
+        .eq("is_active", true)
+        .order("is_popular", { ascending: false })
+        .order("name")
+        .range(from, from + pageSize - 1)
+        .abortSignal(AbortSignal.timeout(15000));
+      if (error || !data) return { ok: false, items: [], total: 0 };
+      all.push(...(data as CategoryProduct[]));
+      if (data.length < pageSize) break;
+    }
+  } catch {
+    return { ok: false, items: [], total: 0 };
+  }
+  const heroRank = new Map(
+    category.heroSlugs.map((slug, index) => [slug, index]),
+  );
+  const items = all
+    .filter((product) => categoryForProduct(product.slug)?.slug === categorySlug)
+    .sort((a, b) => {
+      const heroA = heroRank.get(a.slug) ?? Number.MAX_SAFE_INTEGER;
+      const heroB = heroRank.get(b.slug) ?? Number.MAX_SAFE_INTEGER;
+      if (heroA !== heroB) return heroA - heroB;
+      if (a.is_popular !== b.is_popular) return a.is_popular ? -1 : 1;
+      return a.name.localeCompare(b.name, "id");
+    });
+  return { ok: true, items, total: items.length };
+}
+
+// undefined = data server tidak tersedia. Halaman kategori tetap
+// tampil dengan pembuka dan FAQ, daftar produknya menyusul dari katalog.
+export async function getCategoryProducts(
+  categorySlug: string,
+): Promise<{ items: CategoryProduct[]; total: number } | undefined> {
+  if (!supabaseServer()) return undefined;
+  const result = await fetchCategoryProducts(categorySlug);
+  return result.ok ? { items: result.items, total: result.total } : undefined;
 }

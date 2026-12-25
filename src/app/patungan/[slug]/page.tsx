@@ -3,8 +3,13 @@ import type { Metadata } from "next";
 import Header from "@/components/Header";
 import ProductDetail from "@/components/ProductDetail";
 import Footer from "@/components/Footer";
+import JsonLd from "@/components/JsonLd";
 import { formatRupiah } from "@/lib/products";
+import { categoryForProduct } from "@/lib/categories";
+import { getProductBenefits } from "@/lib/productBenefits";
 import { getProductDescription } from "@/lib/productDescriptions";
+import { getProductFaqs } from "@/lib/productFaqs";
+import { productGraphSchema } from "@/lib/schema";
 import {
   getOpenGroup,
   getProductBySlug,
@@ -72,24 +77,41 @@ async function Detail({ params }: Props) {
     getOpenGroup(product.id),
     getRelatedProducts(product),
   ]);
+  const description =
+    product.description ?? getProductDescription(slug, product.name);
+  const category = categoryForProduct(slug);
 
   return (
-    <ProductDetail
-      key={slug}
-      slug={slug}
-      initialProduct={{
-        id: product.id,
-        name: product.name,
-        description:
-          product.description ?? getProductDescription(slug, product.name),
-        price_per_seat: product.price_per_seat,
-        period: product.period,
-        logo_url: product.logo_url,
-        delivery_type: product.delivery_type,
-      }}
-      initialGroup={group}
-      initialRelated={related}
-    />
+    <>
+      <JsonLd
+        data={productGraphSchema(
+          product,
+          description,
+          category,
+          group === undefined ? undefined : group !== null,
+          getProductFaqs(product.name, product.delivery_type),
+        )}
+      />
+      <ProductDetail
+        key={slug}
+        slug={slug}
+        initialProduct={{
+          id: product.id,
+          name: product.name,
+          description,
+          price_per_seat: product.price_per_seat,
+          period: product.period,
+          logo_url: product.logo_url,
+          delivery_type: product.delivery_type,
+        }}
+        initialGroup={group}
+        initialRelated={related}
+        initialBenefits={getProductBenefits(slug, product.name)}
+        category={
+          category ? { slug: category.slug, name: category.name } : null
+        }
+      />
+    </>
   );
 }
 

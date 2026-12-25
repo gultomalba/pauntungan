@@ -3,6 +3,8 @@ import { IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
+import JsonLd from "@/components/JsonLd";
+import { siteGraphSchema } from "@/lib/schema";
 
 const jakartaSans = Plus_Jakarta_Sans({
   variable: "--font-jakarta-sans",
@@ -55,6 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${jakartaSans.variable} ${plexMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <JsonLd data={siteGraphSchema()} />
         {children}
         {ga4Id ? (
           <>
