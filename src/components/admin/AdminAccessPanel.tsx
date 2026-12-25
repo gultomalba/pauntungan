@@ -292,7 +292,7 @@ export default function AdminAccessPanel({ orderId, status, productName, custome
               <select
                 value={deliveryType}
                 onChange={(e) => setDeliveryType(e.target.value as DeliveryType)}
-                className={inputCls}
+                className={`${inputCls} pr-10 text-sm`}
               >
                 {(Object.keys(deliveryTypeLabels) as DeliveryType[]).map((t) => (
                   <option key={t} value={t}>
