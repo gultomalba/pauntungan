@@ -21,6 +21,7 @@ Reading this as: katalog patungan langganan untuk pelanggan Indonesia, dengan ba
 - Bagian-bagian berikutnya berganti bentuk: daftar langkah, tabel grup, penjelasan istilah, lalu garansi. Tidak semua informasi dipaksa menjadi kartu yang sama.
 - Halaman produk mempertahankan kartu header, Informasi Produk di kiri, dan Pilih cara bayar di kanan. Panel bayar diberi bayangan hijau muda agar menjadi tindakan utama tanpa mengubah susunan.
 - Halaman pembayaran mempertahankan kolom rata tengah dan Ringkasan pesanan di bawah QR. Nominal dibuat seperti cap struk hijau tua, sedangkan QR tetap di atas putih agar mudah dipindai.
+- Halaman masuk dan daftar memakai kartu akun berstrip hijau tua. Daftar pesanan memakai baris buku catatan dengan penanda status dan tombol tindakan yang jelas. Halaman akses memakai kartu struk yang sama, dengan tombol salin hijau muda.
 - Kartu hanya dipakai untuk layanan yang memang bisa dipilih satu per satu.
 - Ikon hanya dipakai bila membantu mengenali tindakan. Nomor langkah dan teks lebih penting daripada ikon hiasan.
 

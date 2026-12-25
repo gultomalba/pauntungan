@@ -19,14 +19,14 @@ function CopyField({ label, value, mono = true }: { label: string; value: string
     }
   }
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2">
+    <div className="flex items-center justify-between gap-3 border border-dashed border-[#c9c0aa] bg-[#f7f3e8] px-3.5 py-3">
       <div className="min-w-0">
-        <p className="text-xs text-slate-500">{label}</p>
-        <p className={`break-all text-sm font-semibold text-slate-900 ${mono ? "font-mono" : ""}`}>{value}</p>
+        <p className="font-mono text-xs font-bold uppercase tracking-wide text-[#526258]">{label}</p>
+        <p className={`mt-1 break-all text-sm font-bold leading-6 text-[#14231b] ${mono ? "font-mono" : ""}`}>{value}</p>
       </div>
       <button
         onClick={copy}
-        className="shrink-0 rounded-lg border border-emerald-600 px-3 py-1.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
+        className="inline-flex min-h-11 shrink-0 items-center rounded-md bg-[#83cd11] px-4 py-2 text-sm font-extrabold text-[#14231b] transition hover:bg-[#96dd2b] active:translate-y-px"
       >
         {copied ? "Tersalin" : "Salin"}
       </button>
@@ -63,17 +63,17 @@ export default function AccessView({ orderId }: { orderId: string }) {
 
   if (error) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6 text-center">
-        <p className="font-semibold text-slate-800">{error}</p>
-        <div className="mt-4 flex flex-wrap justify-center gap-4">
-          <Link href="/pesanan" className="font-semibold text-emerald-700 hover:underline">
+      <div className="border border-[#d8d0bd] bg-[#fffdf6] p-6 text-center shadow-[6px_6px_0_#e7dfca]">
+        <p className="font-bold leading-6 text-[#14231b]" role="alert">{error}</p>
+        <div className="mt-5 flex flex-wrap justify-center gap-3">
+          <Link href="/pesanan" className="inline-flex min-h-11 items-center rounded-md border border-[#024524] bg-white px-4 py-2 font-extrabold text-[#024524] transition hover:bg-[#eef5e4] active:translate-y-px">
             Ke pesanan saya
           </Link>
           <a
             href={waLink(`Halo pa(un)tungan, saya perlu bantuan soal akses pesanan ${orderId.slice(0, 8)}.`)}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-emerald-700 hover:underline"
+            className="inline-flex min-h-11 items-center rounded-md bg-[#024524] px-4 py-2 font-extrabold text-white transition hover:bg-[#01351c] active:translate-y-px"
           >
             Hubungi admin via WhatsApp
           </a>
@@ -81,14 +81,15 @@ export default function AccessView({ orderId }: { orderId: string }) {
       </div>
     );
   }
-  if (!access) return <p className="text-slate-500">Memuat akses...</p>;
+  if (!access) return <p className="border border-[#d8d0bd] bg-[#fffdf6] p-5 text-[#43534a]" role="status">Memuat akses...</p>;
 
   const secret = access.secret ?? {};
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6">
-      <h1 className="text-xl font-extrabold text-slate-900">Akses {access.product_name ?? "layanan"}</h1>
-      <p className="mt-1 text-sm text-slate-600">
+    <div className="border border-[#d8d0bd] bg-[#fffdf6] p-6 shadow-[7px_7px_0_#d9e8c7] sm:p-8">
+      <p className="-mx-6 -mt-6 mb-6 bg-[#024524] px-6 py-3 font-mono text-xs font-bold uppercase tracking-wide text-[#d9e8c7] sm:-mx-8 sm:-mt-8 sm:px-8">Akses pesananmu</p>
+      <h1 className="text-3xl font-extrabold tracking-tight text-[#14231b]">Akses {access.product_name ?? "layanan"}</h1>
+      <p className="mt-2 text-sm leading-6 text-[#526258]">
         {deliveryTypeLabels[access.delivery_type]} · berlaku s.d. <b>{fmtDate(access.expires_at)}</b> (
         {remainingLabel(access.expires_at)})
       </p>
@@ -104,7 +105,7 @@ export default function AccessView({ orderId }: { orderId: string }) {
         )}
 
         {access.delivery_type === "invite" && (
-          <div className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          <div className="border border-[#9fb09a] bg-[#eef5e4] px-4 py-3 text-sm leading-6 text-[#24352b]">
             Undangan sudah dikirim
             {secret.invite_email ? (
               <>
@@ -122,13 +123,13 @@ export default function AccessView({ orderId }: { orderId: string }) {
         {access.delivery_type === "activation_link" && (
           <>
             {secret.activation_link && (
-              <div className="rounded-lg bg-slate-50 px-3 py-2">
-                <p className="text-xs text-slate-500">Tautan aktivasi</p>
+              <div className="border border-dashed border-[#c9c0aa] bg-[#f7f3e8] px-3.5 py-3">
+                <p className="font-mono text-xs font-bold uppercase tracking-wide text-[#526258]">Tautan aktivasi</p>
                 <a
                   href={secret.activation_link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="break-all text-sm font-semibold text-emerald-700 hover:underline"
+                  className="mt-1 inline-flex min-h-11 items-center break-all text-sm font-bold leading-6 text-[#024524] underline decoration-[#83cd11] decoration-2 underline-offset-4"
                 >
                   {secret.activation_link}
                 </a>
@@ -139,15 +140,15 @@ export default function AccessView({ orderId }: { orderId: string }) {
         )}
 
         {access.instructions && (
-          <div className="rounded-lg bg-slate-50 px-4 py-3">
-            <p className="text-xs font-semibold text-slate-500">Instruksi</p>
-            <p className="mt-1 whitespace-pre-wrap text-sm text-slate-800">{access.instructions}</p>
+          <div className="border border-[#d8d0bd] bg-white px-4 py-3">
+            <p className="font-mono text-xs font-bold uppercase tracking-wide text-[#526258]">Instruksi</p>
+            <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-[#24352b]">{access.instructions}</p>
           </div>
         )}
       </div>
 
-      <div className="mt-6 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
-        <p className="font-semibold">Aturan pakai</p>
+      <div className="mt-6 border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
+        <p className="font-extrabold">Aturan pakai</p>
         <ul className="mt-1 list-disc space-y-1 pl-5">
           <li>Akses ini hanya untuk kamu; jangan dibagikan ke pihak lain.</li>
           <li>Jangan mengubah kata sandi, email, atau profil pengguna lain.</li>
@@ -156,8 +157,8 @@ export default function AccessView({ orderId }: { orderId: string }) {
         </ul>
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-4">
-        <Link href="/pesanan" className="font-semibold text-emerald-700 hover:underline">
+      <div className="mt-6 flex flex-wrap gap-3 border-t border-dashed border-[#d8d0bd] pt-5">
+        <Link href="/pesanan" className="inline-flex min-h-11 items-center rounded-md border border-[#024524] bg-white px-4 py-2 font-extrabold text-[#024524] transition hover:bg-[#eef5e4] active:translate-y-px">
           Ke pesanan saya
         </Link>
         <a
@@ -168,7 +169,7 @@ export default function AccessView({ orderId }: { orderId: string }) {
           )}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-semibold text-emerald-700 hover:underline"
+          className="inline-flex min-h-11 items-center rounded-md bg-[#024524] px-4 py-2 font-extrabold text-white transition hover:bg-[#01351c] active:translate-y-px"
         >
           {access.delivery_type === "invite" ? "Undangan belum sampai" : "Akses bermasalah? Hubungi admin"}
         </a>

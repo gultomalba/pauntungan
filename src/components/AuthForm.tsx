@@ -45,24 +45,26 @@ export default function AuthForm({ mode }: { mode: "masuk" | "daftar" }) {
     setLoading(false);
   }
 
-  const input = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600";
+  const input = "mt-1.5 min-h-12 w-full rounded-md border border-[#b9ad8f] bg-white px-3.5 py-3 text-base text-[#14231b] outline-none transition placeholder:text-[#7a857d] focus:border-[#024524]";
 
   return (
-    <div className="mx-auto w-full max-w-sm rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h1 className="text-xl font-bold text-slate-900">{isRegister ? "Buat akun" : "Masuk"}</h1>
-      <p className="mt-1 text-sm text-slate-500">
-        {isRegister ? "Daftar untuk mulai patungan." : "Masuk untuk melihat pesananmu."}
+    <div className="mx-auto w-full max-w-md border border-[#d8d0bd] bg-[#fffdf6] p-6 shadow-[7px_7px_0_#d9e8c7] sm:p-8">
+      <p className="-mx-6 -mt-6 mb-6 bg-[#024524] px-6 py-3 font-mono text-xs font-bold uppercase tracking-wide text-[#d9e8c7] sm:-mx-8 sm:-mt-8 sm:px-8">Akun pa(un)tungan</p>
+      <h1 className="text-3xl font-extrabold tracking-tight text-[#14231b]">{isRegister ? "Buat akun" : "Masuk"}</h1>
+      <p className="mt-2 text-sm leading-6 text-[#526258]">
+        {isRegister ? "Buat akun untuk memesan kursi, membayar DP, dan membuka aksesmu." : "Masuk untuk melihat pesanan, pembayaran, dan aksesmu."}
       </p>
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
                 {isRegister && (
           <>
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-sm font-bold text-[#24352b]">
               Nomor WhatsApp
               <input
                 type="tel"
                 required
                 inputMode="tel"
+                autoComplete="tel"
                 placeholder="08xxxxxxxxxx"
                 pattern="[0-9+]{9,16}"
                 value={whatsapp}
@@ -70,10 +72,11 @@ export default function AuthForm({ mode }: { mode: "masuk" | "daftar" }) {
                 className={input}
               />
             </label>
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-sm font-bold text-[#24352b]">
               Nama lengkap
               <input
                 required
+                autoComplete="name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 className={input}
@@ -81,41 +84,41 @@ export default function AuthForm({ mode }: { mode: "masuk" | "daftar" }) {
             </label>
           </>
         )}
-        <label className="block text-sm font-medium text-slate-700">
+        <label className="block text-sm font-bold text-[#24352b]">
           Email
-          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={input} />
+          <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={input} />
         </label>
-        <label className="block text-sm font-medium text-slate-700">
+        <label className="block text-sm font-bold text-[#24352b]">
           Kata sandi
-          <input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className={input} />
-          {isRegister && <span className="text-xs font-normal text-slate-600">Minimal 8 karakter.</span>}
+          <input type="password" required minLength={8} autoComplete={isRegister ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} className={input} />
+          {isRegister && <span className="mt-1 block text-xs font-semibold text-[#526258]">Minimal 8 karakter.</span>}
         </label>
 
-        {error && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-        {info && <p className="rounded bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{info}</p>}
+        {error && <p className="border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-800" role="alert">{error}</p>}
+        {info && <p className="border border-[#9fb09a] bg-[#eef5e4] px-3 py-2 text-sm font-semibold leading-6 text-[#024524]" role="status">{info}</p>}
 
-        <button disabled={loading} className="w-full rounded-lg bg-emerald-600 py-2.5 font-semibold text-white hover:bg-emerald-700 disabled:opacity-60">
+        <button disabled={loading} className="min-h-12 w-full rounded-md bg-[#024524] px-5 py-3 font-extrabold text-white transition hover:bg-[#01351c] active:translate-y-px disabled:cursor-not-allowed disabled:bg-[#ddd6c3] disabled:text-[#43534a]">
           {loading ? "Memproses..." : isRegister ? "Daftar" : "Masuk"}
         </button>
       </form>
 
       {isRegister && (
-        <p className="mt-3 text-center text-xs text-slate-500">
+        <p className="mt-4 border-t border-dashed border-[#d8d0bd] pt-4 text-center text-xs leading-5 text-[#526258]">
           Dengan mendaftar, kamu menyetujui{" "}
-          <Link href="/syarat-ketentuan" target="_blank" className="font-semibold text-emerald-700 hover:underline">
+          <Link href="/syarat-ketentuan" target="_blank" className="font-bold text-[#024524] underline decoration-[#83cd11] decoration-2 underline-offset-4">
             Syarat &amp; Ketentuan
           </Link>{" "}
           dan{" "}
-          <Link href="/privasi" target="_blank" className="font-semibold text-emerald-700 hover:underline">
+          <Link href="/privasi" target="_blank" className="font-bold text-[#024524] underline decoration-[#83cd11] decoration-2 underline-offset-4">
             Kebijakan Privasi
           </Link>{" "}
           kami.
         </p>
       )}
 
-      <p className="mt-4 text-center text-sm text-slate-500">
+      <p className="mt-4 flex flex-wrap items-center justify-center gap-1 text-center text-sm text-[#526258]">
         {isRegister ? "Sudah punya akun? " : "Belum punya akun? "}
-        <Link href={isRegister ? "/masuk" : "/daftar"} className="font-semibold text-emerald-700 hover:underline">
+        <Link href={isRegister ? "/masuk" : "/daftar"} className="inline-flex min-h-11 items-center px-1 font-extrabold text-[#024524] underline decoration-[#83cd11] decoration-2 underline-offset-4">
           {isRegister ? "Masuk" : "Daftar"}
         </Link>
       </p>

@@ -19,12 +19,12 @@ type Row = {
 };
 
 const statusInfo: Record<string, { text: string; cls: string }> = {
-  pending: { text: "Menunggu pembayaran", cls: "bg-amber-100 text-amber-700" },
-  awaiting_verification: { text: "Menunggu verifikasi", cls: "bg-sky-100 text-sky-700" },
-  dp_paid: { text: "DP terverifikasi", cls: "bg-emerald-100 text-emerald-700" },
-  paid: { text: "Lunas", cls: "bg-emerald-100 text-emerald-700" },
-  cancelled: { text: "Dibatalkan", cls: "bg-slate-200 text-slate-600" },
-  refunded: { text: "Dikembalikan", cls: "bg-violet-100 text-violet-700" },
+  pending: { text: "Menunggu pembayaran", cls: "bg-amber-100 text-amber-950" },
+  awaiting_verification: { text: "Menunggu verifikasi", cls: "bg-[#f1ead9] text-[#5c4a12]" },
+  dp_paid: { text: "DP terverifikasi", cls: "bg-[#d9e8c7] text-[#024524]" },
+  paid: { text: "Lunas", cls: "bg-[#024524] text-white" },
+  cancelled: { text: "Dibatalkan", cls: "bg-[#ddd6c3] text-[#43534a]" },
+  refunded: { text: "Dikembalikan", cls: "bg-[#e7dfca] text-[#5c4a12]" },
 };
 
 function payLabel(o: Row) {
@@ -87,17 +87,32 @@ export default function OrdersList() {
     setBusyId(null);
   }
 
-  if (rows === null && !error) return <p className="text-slate-500">Memuat pesanan...</p>;
+  if (rows === null && !error) return (
+    <div aria-label="Memuat pesanan" role="status">
+      <div className="h-9 w-48 animate-pulse bg-[#e7dfca]" />
+      <div className="mt-6 space-y-3">
+        {[0, 1, 2].map((i) => <div key={i} className="h-24 animate-pulse border border-[#d8d0bd] bg-[#fffdf6]" />)}
+      </div>
+    </div>
+  );
 
   return (
     <div>
-      <h1 className="text-2xl font-extrabold text-slate-900">Pesanan saya</h1>
-      {error && <p className="mt-4 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      <p className="font-mono text-xs font-bold uppercase tracking-wide text-[#526258]">Catatan patunganmu</p>
+      <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-[#14231b]">Pesanan saya</h1>
+      <p className="mt-2 text-sm leading-6 text-[#526258]">Bayar pesanan yang menunggu, lalu buka akses dari sini setelah pembayaran lunas.</p>
+      {error && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800" role="alert">
+          <span>{error}</span>
+          <button type="button" onClick={load} className="inline-flex min-h-11 items-center rounded-md border border-red-300 bg-white px-4 py-2 font-bold text-red-800 transition hover:border-red-500 active:translate-y-px">Muat lagi</button>
+        </div>
+      )}
 
       {rows && rows.length === 0 && (
-        <div className="mt-6 rounded-xl border border-slate-200 bg-white p-8 text-center">
-          <p className="text-slate-600">Belum ada pesanan.</p>
-          <Link href="/#katalog" className="mt-3 inline-block font-semibold text-emerald-700 hover:underline">
+        <div className="mt-6 border border-dashed border-[#b9ad8f] bg-[#fffdf6] p-8 text-center">
+          <p className="text-lg font-extrabold text-[#14231b]">Belum ada pesanan.</p>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#526258]">Pilih layanan dari katalog, pesan satu kursi, lalu bayar DP 20% atau lunas lewat QRIS.</p>
+          <Link href="/#katalog" className="mt-5 inline-flex min-h-11 items-center rounded-md bg-[#024524] px-5 py-2.5 font-extrabold text-white transition hover:bg-[#01351c] active:translate-y-px">
             Pilih layanan
           </Link>
         </div>
@@ -105,32 +120,32 @@ export default function OrdersList() {
 
       <ul className="mt-6 space-y-3">
         {rows?.map((o) => {
-          const info = statusInfo[o.status] ?? { text: o.status, cls: "bg-slate-200 text-slate-600" };
+          const info = statusInfo[o.status] ?? { text: o.status, cls: "bg-[#ddd6c3] text-[#43534a]" };
           const access = accessByOrder[o.id];
           return (
-            <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
+            <li key={o.id} className="flex flex-wrap items-center justify-between gap-x-5 gap-y-4 border border-[#d8d0bd] border-l-4 border-l-[#83cd11] bg-[#fffdf6] p-4 sm:p-5">
               <div>
-                <p className="font-semibold text-slate-900">{o.groups?.products?.name ?? "Layanan"}</p>
-                <p className="text-xs text-slate-500">
+                <p className="font-extrabold text-[#14231b]">{o.groups?.products?.name ?? "Layanan"}</p>
+                <p className="mt-1 font-mono text-xs text-[#526258]">
                   {new Date(o.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}
                 </p>
               </div>
               <div className="text-right">
-                <p className="font-bold text-slate-900">{formatRupiah(o.amount)}</p>
+                <p className="font-extrabold tabular-nums text-[#024524]">{formatRupiah(o.amount)}</p>
                 {o.paid_amount > 0 && o.paid_amount < o.amount && (
-                  <p className="text-xs text-slate-500">dibayar {formatRupiah(o.paid_amount)}</p>
+                  <p className="mt-1 text-xs font-semibold tabular-nums text-[#526258]">dibayar {formatRupiah(o.paid_amount)}</p>
                 )}
               </div>
-              <span className={`rounded px-2 py-1 text-xs font-semibold ${info.cls}`}>{info.text}</span>
-              <div className="flex gap-3">
+              <span className={`inline-flex min-h-8 items-center px-2.5 py-1 text-xs font-extrabold ${info.cls}`}>{info.text}</span>
+              <div className="flex flex-wrap items-center gap-2">
                 {o.status === "pending" && (
-                  <Link href={`/pesanan/${o.id}/bayar`} className="text-sm font-semibold text-emerald-700 hover:underline">
+                  <Link href={`/pesanan/${o.id}/bayar`} className="inline-flex min-h-11 items-center rounded-md bg-[#024524] px-4 py-2 text-sm font-extrabold text-white transition hover:bg-[#01351c] active:translate-y-px">
                     {payLabel(o)}
                   </Link>
                 )}
                 {(o.status === "awaiting_verification" || o.status === "dp_paid") && (
-                  <Link href={`/pesanan/${o.id}/bayar`} className="text-sm font-semibold text-emerald-700 hover:underline">
-                    Lihat
+                  <Link href={`/pesanan/${o.id}/bayar`} className="inline-flex min-h-11 items-center rounded-md border border-[#024524] bg-white px-4 py-2 text-sm font-extrabold text-[#024524] transition hover:bg-[#eef5e4] active:translate-y-px">
+                    Lihat pembayaran
                   </Link>
                 )}
                 {o.status === "paid" &&
@@ -138,35 +153,35 @@ export default function OrdersList() {
                     <span className="text-right">
                       <Link
                         href={`/pesanan/${o.id}/akses`}
-                        className="text-sm font-semibold text-emerald-700 hover:underline"
+                        className="inline-flex min-h-11 items-center rounded-md bg-[#024524] px-4 py-2 text-sm font-extrabold text-white transition hover:bg-[#01351c] active:translate-y-px"
                       >
                         Lihat akses
                       </Link>
-                      <span className="block text-xs text-slate-500">
+                      <span className="mt-1 block text-xs font-semibold text-[#526258]">
                         s.d. {fmtDate(access.expires_at)} ({remainingLabel(access.expires_at)})
                       </span>
                     </span>
                   ) : access?.state === "expired" ? (
-                    <span className="text-sm text-slate-500">Akses sudah berakhir</span>
+                    <span className="inline-flex min-h-11 items-center text-sm font-semibold text-[#526258]">Akses sudah berakhir</span>
                   ) : access?.state === "revoked" ? (
-                    <Link href={`/pesanan/${o.id}/akses`} className="text-sm font-semibold text-red-600 hover:underline">
+                    <Link href={`/pesanan/${o.id}/akses`} className="inline-flex min-h-11 items-center rounded-md border border-red-300 bg-white px-4 py-2 text-sm font-extrabold text-red-800 transition hover:border-red-500 active:translate-y-px">
                       Akses dicabut
                     </Link>
                   ) : (
-                    <span className="text-sm text-slate-500">Akses sedang disiapkan</span>
+                    <span className="inline-flex min-h-11 items-center text-sm font-semibold text-[#526258]">Akses sedang disiapkan</span>
                   ))}
                 {o.status === "pending" && o.stage === "dp" &&
                   (confirmCancelId === o.id ? (
-                    <span className="flex items-center gap-2 text-sm">
-                      <span className="text-slate-600">Batalkan pesanan ini? Yakin?</span>
-                      <button onClick={() => cancel(o.id)} disabled={busyId === o.id} className="font-semibold text-red-600 hover:underline disabled:opacity-50">Ya</button>
-                      <button onClick={() => setConfirmCancelId(null)} className="font-semibold text-slate-600 hover:underline">Batal</button>
+                    <span className="flex flex-wrap items-center gap-2 border border-red-200 bg-red-50 px-3 py-2 text-sm">
+                      <span className="font-semibold text-red-900">Batalkan pesanan ini?</span>
+                      <button onClick={() => cancel(o.id)} disabled={busyId === o.id} className="inline-flex min-h-11 items-center rounded-md bg-red-700 px-4 py-2 font-extrabold text-white transition hover:bg-red-800 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50">Ya, batalkan</button>
+                      <button onClick={() => setConfirmCancelId(null)} className="inline-flex min-h-11 items-center rounded-md border border-[#b9ad8f] bg-white px-4 py-2 font-bold text-[#43534a] transition hover:border-[#024524] active:translate-y-px">Tidak jadi</button>
                     </span>
                   ) : (
                     <button
                       onClick={() => setConfirmCancelId(o.id)}
                       disabled={busyId === o.id}
-                      className="text-sm font-semibold text-red-600 hover:underline disabled:opacity-50"
+                      className="inline-flex min-h-11 items-center rounded-md border border-red-300 bg-white px-4 py-2 text-sm font-extrabold text-red-800 transition hover:border-red-500 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {busyId === o.id ? "Membatalkan..." : "Batalkan"}
                     </button>
