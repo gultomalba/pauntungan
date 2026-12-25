@@ -4,11 +4,11 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, Bell, User, Package, LogOut, ShieldCheck } from "lucide-react";
+import { Search, User, Package, LogOut, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 const itemClass =
-  "flex flex-col items-center gap-0.5 px-2 text-slate-600 hover:text-emerald-700";
+  "flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 px-2 text-[#43534a] transition hover:text-[#024524] active:text-[#024524]";
 
 export default function Header() {
   const router = useRouter();
@@ -65,7 +65,7 @@ export default function Header() {
     <form
       onSubmit={submitSearch}
       role="search"
-      className="flex overflow-hidden rounded-lg border border-slate-300 bg-white focus-within:border-emerald-600"
+      className="flex overflow-hidden rounded-md border border-[#b9c4b2] bg-white focus-within:border-[#024524]"
     >
       <input
         type="search"
@@ -73,16 +73,16 @@ export default function Header() {
         onChange={(e) => setSearchText(e.target.value)}
         placeholder="Cari layanan patungan..."
         aria-label="Cari layanan patungan"
-        className="w-full px-3 py-2 text-sm outline-none"
+        className="min-h-11 w-full px-3 py-2 text-sm text-[#14231b] outline-none placeholder:text-[#68766d]"
       />
-      <button type="submit" aria-label="Cari" className="bg-emerald-600 px-4 text-white hover:bg-emerald-700">
-        <Search size={18} />
+      <button type="submit" aria-label="Cari" className="min-h-11 min-w-11 bg-[#024524] px-4 text-white transition hover:bg-[#063d25] active:bg-[#063d25]">
+        <Search size={18} aria-hidden="true" />
       </button>
     </form>
   );
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-[#d8d0bd] bg-[#fffdf6]">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
         <Link href="/" className="flex shrink-0 items-center gap-2">
           <Image src="/icon.png" alt="" width={40} height={40} priority className="h-10 w-10" />
@@ -96,33 +96,29 @@ export default function Header() {
         <nav className="ml-auto flex items-center md:ml-0">
           {isAdmin && (
             <Link href="/admin" className={itemClass}>
-              <ShieldCheck size={20} />
-              <span className="hidden text-[11px] sm:block">Admin</span>
+              <ShieldCheck size={20} aria-hidden="true" />
+              <span className="text-[11px]">Admin</span>
             </Link>
           )}
-          <Link href="#" className={itemClass}>
-            <Bell size={20} />
-            <span className="hidden text-[11px] sm:block">Notifikasi</span>
-          </Link>
           <Link href="/pesanan" className={itemClass}>
-            <Package size={20} />
-            <span className="hidden text-[11px] sm:block">Pesanan</span>
+            <Package size={20} aria-hidden="true" />
+            <span className="text-[11px]">Pesanan</span>
           </Link>
           {loggedIn && identity && (
             <span className="hidden max-w-[140px] items-center gap-2 px-2 sm:flex" title={identity}>
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-sm font-bold text-white">{identity.trim().charAt(0).toUpperCase()}</span>
-              <span className="truncate text-xs font-semibold text-slate-700">{identity}</span>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#024524] text-sm font-bold text-white">{identity.trim().charAt(0).toUpperCase()}</span>
+              <span className="truncate text-xs font-semibold text-[#43534a]">{identity}</span>
             </span>
           )}
           {loggedIn ? (
             <button onClick={logout} className={itemClass}>
-              <LogOut size={20} />
-              <span className="hidden text-[11px] sm:block">Keluar</span>
+              <LogOut size={20} aria-hidden="true" />
+              <span className="text-[11px]">Keluar</span>
             </button>
           ) : (
             <Link href="/masuk" className={itemClass}>
-              <User size={20} />
-              <span className="hidden text-[11px] sm:block">Masuk</span>
+              <User size={20} aria-hidden="true" />
+              <span className="text-[11px]">Masuk</span>
             </Link>
           )}
         </nav>

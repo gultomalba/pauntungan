@@ -88,7 +88,7 @@ export default function AuthForm({ mode }: { mode: "masuk" | "daftar" }) {
         <label className="block text-sm font-medium text-slate-700">
           Kata sandi
           <input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className={input} />
-          {isRegister && <span className="text-xs font-normal text-slate-400">Minimal 8 karakter.</span>}
+          {isRegister && <span className="text-xs font-normal text-slate-600">Minimal 8 karakter.</span>}
         </label>
 
         {error && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}

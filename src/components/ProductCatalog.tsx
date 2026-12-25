@@ -17,6 +17,7 @@ export default function ProductCatalog({ initialQuery = "" }: { initialQuery?: s
   const [query, setQuery] = useState(initialQuery);
   const [search, setSearch] = useState(initialQuery.trim());
   const [page, setPage] = useState(1);
+  const [reloadKey, setReloadKey] = useState(0);
 
   // kata kunci dari pencarian header (?q=...) menggantikan isi kotak cari katalog
   const [prevInitialQuery, setPrevInitialQuery] = useState(initialQuery);
@@ -50,7 +51,7 @@ export default function ProductCatalog({ initialQuery = "" }: { initialQuery?: s
       if (search) q = q.ilike("name", `%${search.replace(/[%_\\]/g, " ")}%`);
       const { data, count, error } = await q;
       if (cancelled) return;
-      if (error) setError("Gagal memuat daftar layanan.");
+      if (error) setError("Daftar layanan belum bisa dimuat.");
       else {
         setItems((data ?? []) as Product[]);
         setTotal(count ?? 0);
@@ -60,79 +61,133 @@ export default function ProductCatalog({ initialQuery = "" }: { initialQuery?: s
     return () => {
       cancelled = true;
     };
-  }, [page, search]);
+  }, [page, search, reloadKey]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
-    <section id="katalog" className="mx-auto max-w-6xl px-4 py-12">
-      <h2 className="text-center text-2xl font-bold text-slate-900">Pilih langganan untuk dipatungin</h2>
-      <p className="mt-1 text-center text-sm text-slate-500">Harga yang tampil adalah harga per orang.</p>
+    <section id="katalog" className="mx-auto max-w-6xl scroll-mt-28 px-4 py-14 sm:py-16">
+      <div className="grid gap-6 border-b-2 border-[#14231b] pb-7 lg:grid-cols-[1fr_420px] lg:items-end">
+        <div>
+          <h2 className="text-3xl font-extrabold tracking-tight text-[#14231b] sm:text-4xl">
+            Pilih layanan yang mau dipatungin
+          </h2>
+          <p className="mt-2 max-w-2xl leading-7 text-[#43534a]">
+            Harga pada setiap kartu adalah harga satu kursi untuk satu orang. Buka layanannya untuk melihat cara akses dan pilihan DP atau lunas.
+          </p>
+        </div>
 
-      <div className="mx-auto mt-6 flex max-w-xl items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 focus-within:border-emerald-600">
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Cari Netflix, Spotify, ChatGPT..."
-          className="w-full text-sm outline-none"
-        />
-        <Search size={18} className="text-slate-400" />
+        <div>
+          <label htmlFor="cari-katalog" className="text-sm font-bold text-[#14231b]">
+            Cari nama layanan
+          </label>
+          <div className="mt-2 flex items-center gap-2 rounded-md border border-[#9fb09a] bg-white px-3 focus-within:border-[#024524]">
+            <Search size={18} aria-hidden="true" className="shrink-0 text-[#526258]" />
+            <input
+              id="cari-katalog"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Netflix, Spotify, ChatGPT"
+              className="min-h-12 w-full text-sm text-[#14231b] outline-none placeholder:text-[#68766d]"
+            />
+          </div>
+        </div>
       </div>
 
       {error ? (
-        <p className="mt-10 text-center text-red-600">{error}</p>
+        <div className="mt-10 border border-[#e2b8b8] bg-white p-6" role="alert">
+          <p className="font-bold text-[#8f1d1d]">{error}</p>
+          <p className="mt-1 text-sm leading-6 text-[#43534a]">
+            Periksa koneksimu, lalu coba muat lagi katalognya.
+          </p>
+          <button
+            type="button"
+            onClick={() => setReloadKey((value) => value + 1)}
+            className="mt-4 min-h-11 rounded-md bg-[#024524] px-5 py-2 font-bold text-white transition hover:bg-[#063d25] active:translate-y-px"
+          >
+            Muat lagi katalog
+          </button>
+        </div>
       ) : loading && items.length === 0 ? (
-        <p className="mt-10 text-center text-slate-500">Memuat layanan...</p>
+        <p className="mt-10 text-[#43534a]" role="status">
+          Memuat daftar layanan...
+        </p>
       ) : items.length === 0 ? (
-        <p className="mt-10 text-center text-slate-500">Layanan tidak ditemukan.</p>
+        <div className="mt-10 border border-dashed border-[#9fb09a] bg-[#fffdf6] p-6">
+          <p className="font-bold text-[#14231b]">Tidak ada layanan dengan nama itu.</p>
+          <p className="mt-1 text-sm leading-6 text-[#43534a]">
+            Coba kata yang lebih pendek, atau tampilkan lagi semua layanan.
+          </p>
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            className="mt-4 min-h-11 rounded-md border border-[#024524] px-5 py-2 font-bold text-[#024524] transition hover:bg-[#eef5e4] active:translate-y-px"
+          >
+            Tampilkan semua layanan
+          </button>
+        </div>
       ) : (
-        <div className={`mt-8 grid grid-cols-2 gap-4 md:grid-cols-4 ${loading ? "opacity-60" : ""}`}>
+        <div
+          className={`mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 ${loading ? "opacity-60" : ""}`}
+          aria-busy={loading}
+        >
           {items.map((p) => (
             <Link
               key={p.id}
               href={`/patungan/${p.slug}`}
-              className="rounded-xl border border-slate-200 bg-white p-3 transition hover:border-emerald-500 hover:shadow-md"
+              className="group border border-[#d8d0bd] bg-[#fffdf6] p-3 transition hover:-translate-y-0.5 hover:border-[#024524] hover:shadow-[5px_5px_0_#d9e8c7] active:translate-y-0"
             >
               <div className="relative">
                 {p.badge === "Populer" && (
-                  <span className="absolute left-1 top-1 z-10 rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-semibold text-sky-700">
+                  <span className="absolute left-2 top-2 z-10 bg-[#83cd11] px-2 py-1 text-[11px] font-extrabold text-[#14231b]">
                     Populer
                   </span>
                 )}
                 <ProductLogo name={p.name} logoUrl={p.logo_url} />
               </div>
-              <p className="mt-3 truncate text-sm font-medium text-slate-800">{p.name}</p>
-              <p className="text-sm font-bold text-slate-900">
+              <p className="mt-4 min-h-10 text-sm font-bold leading-5 text-[#14231b] group-hover:text-[#024524]">
+                {p.name}
+              </p>
+              <p className="mt-2 border-t border-dashed border-[#cbd5c0] pt-3 font-mono text-sm font-semibold text-[#024524]">
                 {formatRupiah(p.price_per_seat)}
-                <span className="text-xs font-normal text-slate-500"> /{p.period === "tahun" ? "Tahun" : "Bulan"}</span>
+                <span className="font-sans text-xs font-medium text-[#526258]">
+                  {" "}/ orang / {p.period === "tahun" ? "tahun" : "bulan"}
+                </span>
               </p>
             </Link>
           ))}
         </div>
       )}
 
-      <div className="mt-8 flex items-center justify-center gap-2 text-sm">
-        <button
-          onClick={() => setPage(page - 1)}
-          disabled={page === 1}
-          aria-label="Sebelumnya"
-          className="rounded border border-slate-300 p-1.5 disabled:opacity-40"
-        >
-          <ChevronLeft size={16} />
-        </button>
-        <span className="text-slate-600">
-          Halaman {page} dari {totalPages}
-        </span>
-        <button
-          onClick={() => setPage(page + 1)}
-          disabled={page >= totalPages}
-          aria-label="Berikutnya"
-          className="rounded border border-slate-300 p-1.5 disabled:opacity-40"
-        >
-          <ChevronRight size={16} />
-        </button>
-      </div>
-      <p className="mt-2 text-center text-xs text-slate-400">{total} layanan</p>
+      {!error && (
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#d8d0bd] pt-5 text-sm">
+          <p className="font-mono text-[#526258]">{total} layanan tersedia</p>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setPage(page - 1)}
+              disabled={page === 1 || loading}
+              aria-label="Halaman sebelumnya"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#9fb09a] bg-white text-[#14231b] transition hover:border-[#024524] disabled:opacity-40"
+            >
+              <ChevronLeft size={18} aria-hidden="true" />
+            </button>
+            <span className="font-mono text-[#43534a]">
+              {page} / {totalPages}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPage(page + 1)}
+              disabled={page >= totalPages || loading}
+              aria-label="Halaman berikutnya"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#9fb09a] bg-white text-[#14231b] transition hover:border-[#024524] disabled:opacity-40"
+            >
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

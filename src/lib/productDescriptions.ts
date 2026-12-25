@@ -1022,7 +1022,7 @@ export function getProductDescription(slug: string, name: string): string {
   if (exact) return exact;
   const haystack = `${slug} ${name}`;
   for (const [pattern, text] of KEYWORD_RULES) {
-    if (pattern.test(haystack)) return `${name} — ${text.charAt(0).toLowerCase()}${text.slice(1)}`;
+    if (pattern.test(haystack)) return `${name}: ${text.charAt(0).toLowerCase()}${text.slice(1)}`;
   }
   return `${name} adalah layanan digital berlangganan untuk membantu aktivitas dan kebutuhan online kamu.`;
 }

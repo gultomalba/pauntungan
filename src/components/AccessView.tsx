@@ -152,7 +152,7 @@ export default function AccessView({ orderId }: { orderId: string }) {
           <li>Akses ini hanya untuk kamu; jangan dibagikan ke pihak lain.</li>
           <li>Jangan mengubah kata sandi, email, atau profil pengguna lain.</li>
           <li>Gunakan profil yang ditentukan untukmu, bila ada.</li>
-          <li>Kalau akses bermasalah, hubungi admin — jangan mencoba mengatur ulang akun sendiri.</li>
+          <li>Kalau akses bermasalah, hubungi admin. Jangan mencoba mengatur ulang akun sendiri.</li>
         </ul>
       </div>
 

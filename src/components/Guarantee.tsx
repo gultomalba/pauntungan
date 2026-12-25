@@ -1,30 +1,47 @@
-import { ShieldCheck, Undo2, Building2, Headphones } from "lucide-react";
-import { company } from "@/lib/company";
+import { company, waLink } from "@/lib/company";
 
 const items = [
-  { icon: ShieldCheck, title: "DP kecil, risiko kecil", desc: "Cukup bayar DP 20% di awal. Sisa dibayar setelah akun benar-benar siap." },
-  { icon: Undo2, title: "Dikembalikan jika akun gagal", desc: "Jika kami gagal menyediakan akun, pembayaranmu dikembalikan penuh." },
-  { icon: Building2, title: "Dikelola badan usaha", desc: `Dioperasikan oleh ${company.legalName}, ${company.address}.` },
-  { icon: Headphones, title: "Bantuan lewat WhatsApp", desc: "Ada kendala dengan akses atau pembayaran? Hubungi kami lewat WhatsApp." },
+  {
+    title: "Sisa dibayar setelah akun siap",
+    desc: "Kamu cukup membayar DP 20% di awal. Sisa 80% baru dibayar ketika akun sudah disiapkan.",
+  },
+  {
+    title: "Gagal menyediakan akun, uang kembali",
+    desc: "Kalau kami tidak bisa menyediakan akun yang kamu pesan, pembayaranmu dikembalikan penuh.",
+  },
+  {
+    title: "Ada badan usaha di belakangnya",
+    desc: `pa(un)tungan dioperasikan oleh ${company.legalName}, ${company.address}.`,
+  },
 ];
 
 export default function Guarantee() {
   return (
-    <section id="garansi" className="py-14">
-      <div className="mx-auto max-w-6xl px-4">
-        <h2 className="text-center text-2xl font-bold text-slate-900">Garansi & bantuan</h2>
-        <p className="mt-1 text-center text-sm text-slate-500">
-          Kamu bertransaksi langsung dengan kami, bukan dengan orang asing.
-        </p>
-        <div className="mt-10 grid gap-6 sm:grid-cols-2">
-          {items.map((it) => (
-            <div key={it.title} className="flex gap-4 rounded-xl border border-slate-200 bg-white p-5">
-              <it.icon size={28} className="mt-0.5 shrink-0 text-emerald-600" />
-              <div>
-                <h3 className="font-semibold text-slate-900">{it.title}</h3>
-                <p className="mt-1 text-sm text-slate-600">{it.desc}</p>
-              </div>
-            </div>
+    <section id="garansi" className="border-t border-[#d8d0bd] bg-[#fffdf6] py-14 sm:py-16">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 lg:grid-cols-[0.9fr_1.1fr]">
+        <div>
+          <h2 className="text-3xl font-extrabold tracking-tight text-[#14231b]">
+            Kalau akunnya gagal, pembayaranmu kembali.
+          </h2>
+          <p className="mt-3 max-w-lg leading-7 text-[#43534a]">
+            Itu janji yang paling penting di bisnis patungan. Sisanya adalah cara kami membuat pesananmu mudah dilacak.
+          </p>
+          <a
+            href={waLink("Halo pa(un)tungan, saya mau bertanya soal garansi dan cara patungan.")}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 inline-flex min-h-12 items-center border-b-2 border-[#83cd11] py-3 font-bold text-[#024524] transition hover:border-[#024524]"
+          >
+            Tanya admin lewat WhatsApp
+          </a>
+        </div>
+
+        <div className="border-t-2 border-[#14231b]">
+          {items.map((item) => (
+            <article key={item.title} className="border-b border-dashed border-[#b9c4b2] py-6">
+              <h3 className="text-lg font-extrabold text-[#14231b]">{item.title}</h3>
+              <p className="mt-1 leading-7 text-[#43534a]">{item.desc}</p>
+            </article>
           ))}
         </div>
       </div>

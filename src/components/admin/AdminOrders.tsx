@@ -129,7 +129,7 @@ export default function AdminOrders() {
                   {o.profiles?.full_name || "Tanpa nama"}
                   {o.profiles?.whatsapp && <>{" · "}{o.profiles.whatsapp}</>}
                 </p>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-slate-600">
                   #{o.id.slice(0, 8)} · dibuat {fmt(o.created_at)}
                   {o.proof_uploaded_at ? ` · bukti ${fmt(o.proof_uploaded_at)}` : ""}
                 </p>

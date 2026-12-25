@@ -28,10 +28,10 @@ export default function ProductLogo({
 
   const box =
     size === "lg"
-      ? "h-56 rounded-2xl text-7xl"
+      ? "h-56 rounded-md text-7xl"
       : size === "md"
-        ? "h-40 rounded-xl text-5xl"
-        : "h-24 rounded-lg text-3xl";
+        ? "h-40 rounded-md text-5xl"
+        : "h-24 rounded-sm text-3xl";
   const src = sources[stage];
 
   // Produk Adobe: kotak singkatan khas tiap aplikasi (Ae, Pr, Ps, ...)
@@ -46,7 +46,7 @@ export default function ProductLogo({
           ? "h-24 w-24 rounded-xl text-4xl"
           : "h-16 w-16 rounded-lg text-2xl";
     return (
-      <div className={`flex items-center justify-center bg-slate-50 p-4 ${box}`}>
+      <div className={`flex items-center justify-center bg-[#f1ead9] p-4 ${box}`}>
         <span
           aria-label={name}
           className={`flex items-center justify-center font-extrabold ${tile} ${adobe.className}`}
@@ -61,7 +61,7 @@ export default function ProductLogo({
     const isAuto = src === auto && src !== manual;
     return (
       <div
-        className={`flex items-center justify-center bg-slate-50 p-4 ${box}`}
+        className={`flex items-center justify-center bg-[#f1ead9] p-4 ${box}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

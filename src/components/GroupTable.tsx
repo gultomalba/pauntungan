@@ -62,52 +62,56 @@ export default function GroupTable() {
   const current = Math.min(page, totalPages);
   const start = (current - 1) * PAGE;
   const visible = list.slice(start, start + PAGE);
-  const cell = "border border-slate-300 px-3 py-2";
+  const cell = "border-b border-dashed border-[#cbd5c0] px-3 py-3 align-top";
   const n = batches?.length ?? 0;
 
   return (
-    <section id="grup-tersedia" className="mx-auto max-w-5xl px-4 pt-14">
-      <h2 className="text-center text-2xl font-bold text-slate-900">Grup Patungan Tersedia</h2>
-      <p className="mt-1 text-center text-sm text-slate-500">
-        Daftar pembayaran yang sudah terverifikasi di grup yang sedang berjalan.
-      </p>
+    <section id="grup-tersedia" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-14 sm:pt-16">
+      <div className="max-w-3xl">
+        <h2 className="text-3xl font-extrabold tracking-tight text-[#14231b]">Grup yang sedang berjalan</h2>
+        <p className="mt-2 leading-7 text-[#43534a]">
+          Ini catatan pembayaran yang sudah diverifikasi admin. Nama pelanggan ditampilkan sesuai data grup.
+        </p>
+      </div>
 
       {error ? (
-        <p className="mt-8 text-center text-red-600">Gagal memuat tabel grup.</p>
+        <p className="mt-8 border border-[#e2b8b8] bg-white p-6 font-semibold text-[#8f1d1d]" role="alert">
+          Tabel grup belum bisa dimuat. Coba segarkan halaman ini.
+        </p>
       ) : batches === undefined ? (
-        <p className="mt-8 text-center text-slate-500">Memuat...</p>
+        <p className="mt-8 text-[#43534a]" role="status">Memuat catatan grup...</p>
       ) : n === 0 ? (
-        <p className="mt-8 rounded-xl border border-slate-200 bg-white p-8 text-center text-slate-500">
-          Belum ada grup yang sedang berjalan.
+        <p className="mt-8 border border-dashed border-[#9fb09a] bg-[#fffdf6] p-6 text-[#43534a]">
+          Belum ada grup yang sedang berjalan. Kamu tetap bisa memesan layanan dari katalog.
         </p>
       ) : (
         <div className="mt-8">
           {n > 1 && (
-            <div className="mb-4 flex flex-wrap items-center justify-center gap-3 text-sm">
+            <div className="mb-5 flex flex-wrap items-center gap-3 text-sm">
               <button
                 onClick={() => setIdx(idx - 1)}
                 disabled={idx === 0}
                 aria-label="Grup sebelumnya"
-                className="rounded border border-slate-300 p-1.5 disabled:opacity-40"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#9fb09a] bg-white transition hover:border-[#024524] disabled:opacity-40"
               >
-                <ChevronLeft size={16} />
+                <ChevronLeft size={18} aria-hidden="true" />
               </button>
-              <span className="text-slate-600">
+              <span className="font-mono text-[#43534a]">
                 Grup {idx + 1} dari {n}
               </span>
               <button
                 onClick={() => setIdx(idx + 1)}
                 disabled={idx === n - 1}
                 aria-label="Grup berikutnya"
-                className="rounded border border-slate-300 p-1.5 disabled:opacity-40"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#9fb09a] bg-white transition hover:border-[#024524] disabled:opacity-40"
               >
-                <ChevronRight size={16} />
+                <ChevronRight size={18} aria-hidden="true" />
               </button>
               <select
                 value={idx}
                 onChange={(e) => setIdx(Number(e.target.value))}
                 aria-label="Pilih grup"
-                className="rounded border border-slate-300 bg-white px-2 py-1.5"
+                className="min-h-11 rounded-md border border-[#9fb09a] bg-white px-3 py-2 text-[#14231b]"
               >
                 {batches.map((b, i) => (
                   <option key={b.id} value={i}>
@@ -118,20 +122,20 @@ export default function GroupTable() {
             </div>
           )}
 
-          <p className="mb-2 text-sm font-semibold text-slate-700">{batch?.name}</p>
+          <p className="mb-3 border-b-2 border-[#14231b] pb-3 text-lg font-extrabold text-[#024524]">{batch?.name}</p>
 
           {rows === null ? (
-            <p className="text-center text-slate-500">Memuat...</p>
+            <p className="text-[#43534a]" role="status">Memuat pembayaran grup...</p>
           ) : list.length === 0 ? (
-            <p className="rounded-xl border border-slate-200 bg-white p-8 text-center text-slate-500">
+            <p className="border border-dashed border-[#9fb09a] bg-[#fffdf6] p-6 text-[#43534a]">
               Belum ada pembayaran terverifikasi di grup ini.
             </p>
           ) : (
             <>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[640px] border-collapse bg-white text-sm">
+              <div className="overflow-x-auto border border-[#d8d0bd] bg-[#fffdf6]">
+                <table className="w-full min-w-[640px] border-collapse text-sm text-[#14231b]">
                   <thead>
-                    <tr className="bg-slate-100 text-left">
+                    <tr className="bg-[#f1ead9] text-left font-mono text-xs uppercase tracking-wide text-[#43534a]">
                       <th className={cell}>No</th>
                       <th className={cell}>Pelanggan</th>
                       <th className={cell}>DP</th>
@@ -152,17 +156,17 @@ export default function GroupTable() {
                       </tr>
                     ))}
                   </tbody>
-                  <tfoot className="font-semibold">
+                  <tfoot className="bg-[#eef5e4] font-mono font-semibold text-[#024524]">
                     <tr>
-                      <td colSpan={4} className={cell}>TOTAL HARGA PRODUK ({list.length} pesanan)</td>
+                      <td colSpan={4} className={cell}>Total harga produk ({list.length} pesanan)</td>
                       <td className={`${cell} text-right`}>{formatRupiah(totalPrice)}</td>
                     </tr>
                     <tr>
-                      <td colSpan={4} className={cell}>TOTAL DP / PEMBAYARAN MASUK</td>
+                      <td colSpan={4} className={cell}>Total DP dan pembayaran masuk</td>
                       <td className={`${cell} text-right`}>{formatRupiah(totalPaid)}</td>
                     </tr>
                     <tr>
-                      <td colSpan={4} className={cell}>ESTIMASI TANGGAL HABIS PEMAKAIAN</td>
+                      <td colSpan={4} className={cell}>Estimasi tanggal habis pemakaian</td>
                       <td className={`${cell} text-right`}>
                         {batch?.est_end_date
                           ? new Date(batch.est_end_date + "T00:00:00").toLocaleDateString("id-ID", {
@@ -178,25 +182,25 @@ export default function GroupTable() {
               </div>
 
               {totalPages > 1 && (
-                <div className="mt-4 flex items-center justify-center gap-2 text-sm">
+                <div className="mt-5 flex items-center justify-end gap-3 text-sm">
                   <button
                     onClick={() => setPage(current - 1)}
                     disabled={current === 1}
-                    aria-label="Sebelumnya"
-                    className="rounded border border-slate-300 p-1.5 disabled:opacity-40"
+                    aria-label="Halaman sebelumnya"
+                    className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#9fb09a] bg-white transition hover:border-[#024524] disabled:opacity-40"
                   >
-                    <ChevronLeft size={16} />
+                    <ChevronLeft size={18} aria-hidden="true" />
                   </button>
-                  <span className="text-slate-600">
-                    Halaman {current} dari {totalPages}
+                  <span className="font-mono text-[#43534a]">
+                    {current} / {totalPages}
                   </span>
                   <button
                     onClick={() => setPage(current + 1)}
                     disabled={current === totalPages}
-                    aria-label="Berikutnya"
-                    className="rounded border border-slate-300 p-1.5 disabled:opacity-40"
+                    aria-label="Halaman berikutnya"
+                    className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#9fb09a] bg-white transition hover:border-[#024524] disabled:opacity-40"
                   >
-                    <ChevronRight size={16} />
+                    <ChevronRight size={18} aria-hidden="true" />
                   </button>
                 </div>
               )}

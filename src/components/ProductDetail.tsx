@@ -187,11 +187,11 @@ export default function ProductDetail({ slug }: { slug: string }) {
       : product.delivery_type === "activation_link"
         ? `Setelah pembayaranmu terverifikasi admin, link aktivasi ${product.name} kami kirim langsung di situs ini dan bisa kamu buka dari halaman pesanan setelah masuk akun. Klik linknya untuk mengaktifkan aksesmu.`
         : product.delivery_type === "manual"
-          ? `Setelah pembayaranmu terverifikasi admin, akses ${product.name} kami siapkan dan kirim langsung di situs ini — kamu bisa membukanya dari halaman pesanan setelah masuk akun. Kalau ada langkah tambahan, admin akan memandumu lewat WhatsApp.`
-          : `Setelah pembayaranmu terverifikasi admin, kredensial akun bersama ${product.name} kami kirim langsung di situs ini. Kamu bisa membukanya dari halaman pesanan setelah masuk akun pa(un)tungan — kredensial tidak kami kirim lewat WhatsApp.`;
+          ? `Setelah pembayaranmu terverifikasi admin, akses ${product.name} kami siapkan dan kirim langsung di situs ini. Kamu bisa membukanya dari halaman pesanan setelah masuk akun. Kalau ada langkah tambahan, admin akan memandumu lewat WhatsApp.`
+          : `Setelah pembayaranmu terverifikasi admin, kredensial akun bersama ${product.name} kami kirim langsung di situs ini. Kamu bisa membukanya dari halaman pesanan setelah masuk akun pa(un)tungan. Kredensial tidak kami kirim lewat WhatsApp.`;
   const passwordAnswer =
     product.delivery_type === "invite"
-      ? `Karena akses ${product.name} masuk ke akunmu sendiri lewat undangan, kata sandi akunmu tetap kamu yang pegang. Jangan bagikan kata sandimu ke siapa pun, termasuk admin — admin tidak pernah memintanya.`
+      ? `Karena akses ${product.name} masuk ke akunmu sendiri lewat undangan, kata sandi akunmu tetap kamu yang pegang. Jangan bagikan kata sandimu ke siapa pun, termasuk admin. Admin tidak pernah memintanya.`
       : `Tidak boleh. Akun ${product.name} ini dipakai bersama anggota grup lain, jadi mengganti kata sandi akan mengeluarkan anggota lain dan aksesmu bisa dicabut. Kalau kamu butuh akun pribadi yang kata sandinya bebas kamu atur, hubungi admin lewat WhatsApp untuk dibantu carikan pilihan lain.`;
   const faqs: { q: string; a: string }[] = [
     {
@@ -204,7 +204,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
     },
     {
       q: `Ke mana saya harus melapor jika akses ${product.name} mengalami kendala login?`,
-      a: `Hubungi admin lewat WhatsApp ${company.whatsappDisplay} dan sebutkan nama layanan serta nomor pesananmu. Jangan mengubah pengaturan akun sendiri — admin akan memeriksa dan, kalau akunnya bermasalah, menyiapkan penggantinya untukmu.`,
+      a: `Hubungi admin lewat WhatsApp ${company.whatsappDisplay} dan sebutkan nama layanan serta nomor pesananmu. Jangan mengubah pengaturan akun sendiri. Admin akan memeriksa dan, kalau akunnya bermasalah, menyiapkan penggantinya untukmu.`,
     },
     {
       q: `Metode pembayaran apa saja yang bisa dipakai untuk memesan slot ${product.name}?`,
@@ -316,7 +316,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
             membayar bagianmu saja. Pesan kursimu, lalu bayar dengan aman lewat
             QRIS sesuai nominal yang tertera. Setelah pembayaranmu terverifikasi
             admin, aksesmu kami siapkan dan kirim langsung di situs ini
-            {deliveryLabel ? ` (${deliveryLabel.toLowerCase()})` : ""} — kamu
+            {deliveryLabel ? ` (${deliveryLabel.toLowerCase()})` : ""}. Kamu
             bisa membukanya dari halaman pesananmu setelah masuk akun. Masa
             berlaku akses dihitung sejak akses dikirim. Kalau ada kendala selama
             masa langganan, hubungi admin lewat{" "}
@@ -492,7 +492,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
                 </p>
                 <p className="mt-1 text-sm text-slate-600">
                   {formatRupiah(item.price_per_seat)}
-                  <span className="text-slate-400">
+                  <span className="text-slate-600">
                     /{item.period === "tahun" ? "Tahun" : "Bulan"}
                   </span>
                 </p>
@@ -512,7 +512,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-slate-800 [&::-webkit-details-marker]:hidden">
                 {faq.q}
                 <ChevronDown
-                  className="h-5 w-5 shrink-0 text-slate-400 transition group-open:rotate-180"
+                  className="h-5 w-5 shrink-0 text-slate-600 transition group-open:rotate-180"
                   aria-hidden
                 />
               </summary>
