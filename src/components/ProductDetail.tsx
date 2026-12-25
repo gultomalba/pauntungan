@@ -11,7 +11,6 @@ import { company, waLink } from "@/lib/company";
 import {
   Check,
   ChevronDown,
-  Flame,
   KeyRound,
   MessageCircle,
   ShieldCheck,
@@ -160,14 +159,14 @@ export default function ProductDetail({ slug }: { slug: string }) {
     router.push(`/pesanan/${orderId}/bayar`);
   }
 
-  if (state === "loading") return <p className="text-slate-500">Memuat...</p>;
+  if (state === "loading") return <p className="border border-[#d8d0bd] bg-[#fffdf6] p-5 text-[#43534a]" role="status">Memuat layanan...</p>;
   if (state === "notfound" || !product) {
     return (
-      <div className="text-center">
-        <p className="text-slate-600">Layanan tidak ditemukan.</p>
+      <div className="border border-[#d8d0bd] bg-[#fffdf6] p-6 text-center">
+        <p className="font-semibold text-[#14231b]">Layanan tidak ditemukan.</p>
         <Link
           href="/#katalog"
-          className="mt-3 inline-block font-semibold text-emerald-700 hover:underline"
+          className="mt-3 inline-flex min-h-11 items-center font-bold text-[#024524] underline decoration-[#83cd11] decoration-2 underline-offset-4"
         >
           Kembali ke daftar layanan
         </Link>
@@ -179,7 +178,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
   const dp = Math.ceil((price * 20) / 100);
   const per = product.period === "tahun" ? "tahun" : "bulan";
   const optionClass = (active: boolean) =>
-    `block cursor-pointer rounded-lg border p-3 text-sm ${active ? "border-emerald-600 bg-emerald-50" : "border-slate-300 bg-white"}`;
+    `block min-h-11 cursor-pointer border p-4 text-sm leading-6 transition ${active ? "border-[#024524] bg-[#eef5e4] shadow-[4px_4px_0_#d9e8c7]" : "border-[#c9c0aa] bg-white hover:border-[#024524]"}`;
 
   const accessAnswer =
     product.delivery_type === "invite"
@@ -227,7 +226,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
 
   return (
     <div>
-      <section className="flex flex-col gap-5 rounded-xl border border-slate-200 bg-white p-5 lg:flex-row lg:items-center">
+      <section className="flex flex-col gap-5 border border-[#d8d0bd] bg-[#fffdf6] p-5 shadow-[6px_6px_0_#e7dfca] lg:flex-row lg:items-center">
         <div className="flex min-w-0 flex-1 flex-col gap-5 sm:flex-row sm:items-center">
         <div className="w-40 shrink-0">
           <ProductLogo
@@ -239,53 +238,53 @@ export default function ProductDetail({ slug }: { slug: string }) {
         <div>
           <Link
             href="/#katalog"
-            className="text-sm text-slate-500 hover:text-emerald-700"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-[#43534a] underline decoration-[#83cd11] decoration-2 underline-offset-4 hover:text-[#024524]"
           >
             &larr; Semua layanan
           </Link>
-          <h1 className="mt-2 text-2xl font-extrabold text-slate-900">
+          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-[#14231b]">
             {product.name}
           </h1>
-          <p className="mt-2 text-3xl font-extrabold text-slate-900">
+          <p className="mt-2 text-3xl font-extrabold tabular-nums text-[#024524]">
             {formatRupiah(price)}
-            <span className="text-base font-normal text-slate-500">
+            <span className="text-base font-semibold text-[#526258]">
               {" "}
               /{per} per orang
             </span>
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {group && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">
+              <span className="inline-flex min-h-8 items-center gap-1.5 border border-[#c9c0aa] bg-[#f7f3e8] px-3 py-1 text-sm font-bold text-[#43534a]">
                 <Users className="h-4 w-4" aria-hidden />
                 Untuk {group.seats_total} user
               </span>
             )}
             {product.delivery_type &&
               DELIVERY_LABELS[product.delivery_type] && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">
+                <span className="inline-flex min-h-8 items-center gap-1.5 bg-[#83cd11] px-3 py-1 text-sm font-extrabold text-[#14231b]">
                   <KeyRound className="h-4 w-4" aria-hidden />
                   {DELIVERY_LABELS[product.delivery_type]}
                 </span>
               )}
           </div>
 
-          <p className="mt-4 text-sm text-slate-600">
+          <p className="mt-4 max-w-2xl text-sm leading-6 text-[#43534a]">
             {product.description ?? getProductDescription(slug, product.name)}
           </p>
         </div>
         </div>
-        <aside className="w-full shrink-0 rounded-xl border border-emerald-100 bg-emerald-50/70 p-4 lg:w-72">
-          <ul className="space-y-3 text-sm font-medium text-slate-700">
+        <aside className="w-full shrink-0 border border-dashed border-[#9fb09a] bg-[#eef5e4] p-4 lg:w-72">
+          <ul className="space-y-3 text-sm font-semibold leading-6 text-[#24352b]">
             <li className="flex items-start gap-2.5">
               <ShieldCheck
-                className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600"
+                className="mt-0.5 h-5 w-5 shrink-0 text-[#024524]"
                 aria-hidden
               />
               <span>Refund penuh jika akun gagal disediakan</span>
             </li>
             <li className="flex items-start gap-2.5">
               <KeyRound
-                className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600"
+                className="mt-0.5 h-5 w-5 shrink-0 text-[#024524]"
                 aria-hidden
               />
               <span>
@@ -294,7 +293,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
             </li>
             <li className="flex items-start gap-2.5">
               <MessageCircle
-                className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600"
+                className="mt-0.5 h-5 w-5 shrink-0 text-[#024524]"
                 aria-hidden
               />
               <span>Bantuan admin via WhatsApp</span>
@@ -304,13 +303,13 @@ export default function ProductDetail({ slug }: { slug: string }) {
       </section>
 
       <div className="mt-8 grid gap-8 md:grid-cols-2">
-        <section className="rounded-xl border border-slate-200 bg-white p-4">
-          <h2 className="text-lg font-extrabold text-slate-900">
+        <section className="border border-[#d8d0bd] bg-[#fffdf6] p-5">
+          <h2 className="border-b border-dashed border-[#cbd5c0] pb-3 text-lg font-extrabold text-[#14231b]">
             Informasi Produk
           </h2>
 
-          <h3 className="mt-5 font-bold text-slate-900">Penting</h3>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">
+          <h3 className="mt-5 font-extrabold text-[#024524]">Penting</h3>
+          <p className="mt-2 text-sm leading-7 text-[#43534a]">
             Paket patungan {product.name} di pa(un)tungan membagi biaya
             langganan bersama pengguna lain dalam satu grup, jadi kamu cukup
             membayar bagianmu saja. Pesan kursimu, lalu bayar dengan aman lewat
@@ -326,22 +325,22 @@ export default function ProductDetail({ slug }: { slug: string }) {
               )}
               target="_blank"
               rel="noreferrer"
-              className="font-semibold text-emerald-700 hover:underline"
+              className="font-bold text-[#024524] underline decoration-[#83cd11] decoration-2 underline-offset-4"
             >
               WhatsApp
             </a>{" "}
             dan kami bantu sampai beres.
           </p>
 
-          <h3 className="mt-6 font-bold text-slate-900">Benefit</h3>
+          <h3 className="mt-6 font-extrabold text-[#024524]">Benefit</h3>
           <ul className="mt-2 space-y-2">
             {benefits.map((benefit) => (
               <li
                 key={benefit}
-                className="flex items-start gap-2 text-sm text-slate-700"
+                className="flex items-start gap-2 border-b border-dashed border-[#e0d8c4] pb-2 text-sm leading-6 text-[#43534a] last:border-b-0"
               >
                 <Check
-                  className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#024524]"
                   aria-hidden
                 />
                 <span>{benefit}</span>
@@ -350,9 +349,9 @@ export default function ProductDetail({ slug }: { slug: string }) {
           </ul>
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-4">
+        <section className="border border-[#024524] bg-[#fffdf6] p-5 shadow-[6px_6px_0_#d9e8c7]">
           <fieldset className="space-y-2">
-            <legend className="text-sm font-semibold text-slate-800">
+            <legend className="text-base font-extrabold text-[#14231b]">
               Pilih cara bayar
             </legend>
             <label className={optionClass(payMode === "dp")}>
@@ -361,7 +360,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
                 name="pay"
                 checked={payMode === "dp"}
                 onChange={() => setPayMode("dp")}
-                className="mr-2"
+                className="mr-2 h-5 w-5 accent-[#024524]"
               />
               <b>Bayar DP 20% dulu</b>: {formatRupiah(dp)} sekarang, sisa{" "}
               {formatRupiah(price - dp)} dibayar saat akun siap.
@@ -372,13 +371,13 @@ export default function ProductDetail({ slug }: { slug: string }) {
                 name="pay"
                 checked={payMode === "full"}
                 onChange={() => setPayMode("full")}
-                className="mr-2"
+                className="mr-2 h-5 w-5 accent-[#024524]"
               />
               <b>Bayar lunas</b>: {formatRupiah(price)} sekarang.
             </label>
           </fieldset>
 
-          <div className="mt-4 rounded-lg bg-slate-100 px-4 py-3 text-xs text-slate-700">
+          <div className="mt-4 border border-dashed border-[#c9c0aa] bg-[#f7f3e8] px-4 py-3 text-xs leading-5 text-[#43534a]">
             <p className="font-semibold">Ketentuan pembayaran</p>
             <ul className="mt-1 list-disc space-y-1 pl-4">
               {payMode === "dp" ? (
@@ -414,20 +413,20 @@ export default function ProductDetail({ slug }: { slug: string }) {
             </ul>
           </div>
 
-          <div className="mt-3 flex items-start gap-2 text-sm text-slate-700">
+          <div className="mt-4 flex items-start gap-3 text-sm leading-6 text-[#43534a]">
             <input
               id="setuju-ketentuan"
               type="checkbox"
               checked={terms}
               onChange={(e) => setTerms(e.target.checked)}
-              className="mt-1"
+              className="mt-0.5 h-5 w-5 shrink-0 accent-[#024524]"
             />
             <label htmlFor="setuju-ketentuan">
               Saya sudah membaca dan menyetujui{" "}
               <Link
                 href="/syarat-ketentuan"
                 target="_blank"
-                className="font-semibold text-emerald-700 hover:underline"
+                className="font-bold text-[#024524] underline decoration-[#83cd11] decoration-2 underline-offset-4"
               >
                 Syarat &amp; Ketentuan
               </Link>{" "}
@@ -435,7 +434,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
               <Link
                 href="/privasi"
                 target="_blank"
-                className="font-semibold text-emerald-700 hover:underline"
+                className="font-bold text-[#024524] underline decoration-[#83cd11] decoration-2 underline-offset-4"
               >
                 Kebijakan Privasi
               </Link>
@@ -446,7 +445,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
           <button
             onClick={handleOrder}
             disabled={busy || !group || !terms}
-            className="mt-4 w-full rounded-lg bg-emerald-600 py-3 font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:hover:bg-slate-200"
+            className="mt-5 min-h-12 w-full rounded-md bg-[#024524] px-5 py-3 font-extrabold text-white transition hover:bg-[#01351c] active:translate-y-px disabled:cursor-not-allowed disabled:bg-[#ddd6c3] disabled:text-[#43534a] disabled:hover:bg-[#ddd6c3]"
           >
             {busy
               ? "Memproses..."
@@ -456,7 +455,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
           </button>
 
           {message && (
-            <p className="mt-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">
+            <p className="mt-3 border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-800" role="alert">
               {message}
             </p>
           )}
@@ -465,35 +464,34 @@ export default function ProductDetail({ slug }: { slug: string }) {
 
       {related.length > 0 && (
         <section className="mt-12">
-          <h2 className="text-xl font-extrabold text-slate-900">
+          <h2 className="text-2xl font-extrabold tracking-tight text-[#14231b]">
             Produk Serupa
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Rekomendasi patungan lain yang mungkin kamu suka.
+          <p className="mt-1 text-sm text-[#526258]">
+            Layanan lain dengan pola patungan yang mirip.
           </p>
           <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
             {related.map((item) => (
               <Link
                 key={item.id}
                 href={`/patungan/${item.slug}`}
-                className="group rounded-xl border border-slate-200 bg-white p-3 transition hover:border-emerald-300 hover:shadow-sm"
+                className="group border border-[#d8d0bd] bg-[#fffdf6] p-3 transition hover:-translate-y-0.5 hover:border-[#024524] hover:shadow-[5px_5px_0_#d9e8c7] active:translate-y-0"
               >
                 <div className="relative">
                   <ProductLogo name={item.name} logoUrl={item.logo_url} />
                   {item.is_popular && (
-                    <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
-                      <Flame className="h-3 w-3" aria-hidden />
+                    <span className="absolute left-2 top-2 z-10 bg-[#83cd11] px-2 py-1 text-[11px] font-extrabold text-[#14231b]">
                       Populer
                     </span>
                   )}
                 </div>
-                <p className="mt-3 line-clamp-2 font-bold text-slate-900 group-hover:text-emerald-700">
+                <p className="mt-4 line-clamp-2 min-h-10 text-sm font-bold leading-5 text-[#14231b] group-hover:text-[#024524]">
                   {item.name}
                 </p>
-                <p className="mt-1 text-sm text-slate-600">
+                <p className="mt-2 border-t border-dashed border-[#cbd5c0] pt-3 text-sm font-extrabold tabular-nums text-[#024524]">
                   {formatRupiah(item.price_per_seat)}
-                  <span className="text-slate-600">
-                    /{item.period === "tahun" ? "Tahun" : "Bulan"}
+                  <span className="text-xs font-semibold text-[#526258]">
+                    {" "}/ orang / {item.period === "tahun" ? "tahun" : "bulan"}
                   </span>
                 </p>
               </Link>
@@ -503,20 +501,20 @@ export default function ProductDetail({ slug }: { slug: string }) {
       )}
 
       <section className="mt-12">
-        <h2 className="text-xl font-extrabold text-slate-900">
+        <h2 className="text-2xl font-extrabold tracking-tight text-[#14231b]">
           Pertanyaan yang Sering Diajukan
         </h2>
-        <div className="mt-5 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+        <div className="mt-5 divide-y divide-[#e0d8c4] border border-[#d8d0bd] bg-[#fffdf6]">
           {faqs.map((faq) => (
             <details key={faq.q} className="group">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-slate-800 [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-bold leading-6 text-[#14231b] [&::-webkit-details-marker]:hidden">
                 {faq.q}
                 <ChevronDown
-                  className="h-5 w-5 shrink-0 text-slate-600 transition group-open:rotate-180"
+                  className="h-5 w-5 shrink-0 text-[#024524] transition group-open:rotate-180"
                   aria-hidden
                 />
               </summary>
-              <p className="px-5 pb-5 text-sm leading-relaxed text-slate-600">
+              <p className="px-5 pb-5 text-sm leading-7 text-[#43534a]">
                 {faq.a}
               </p>
             </details>

@@ -131,9 +131,9 @@ export default function PaymentView({ orderId }: { orderId: string }) {
 
   if (missing) {
     return (
-      <div className="text-center">
-        <p className="text-slate-600">Pesanan tidak ditemukan.</p>
-        <Link href="/pesanan" className="mt-3 inline-block font-semibold text-emerald-700 hover:underline">
+      <div className="border border-[#d8d0bd] bg-[#fffdf6] p-6 text-center">
+        <p className="font-semibold text-[#14231b]">Pesanan tidak ditemukan.</p>
+        <Link href="/pesanan" className="mt-3 inline-flex min-h-11 items-center font-bold text-[#024524] underline decoration-[#83cd11] decoration-2 underline-offset-4">
           Ke pesanan saya
         </Link>
       </div>
@@ -142,11 +142,11 @@ export default function PaymentView({ orderId }: { orderId: string }) {
   if (!order) return (
     <div className="animate-pulse" aria-label="Memuat halaman pembayaran">
       <div className="grid gap-3 sm:grid-cols-3">
-        {[0, 1, 2].map((i) => (<div key={i} className="h-16 rounded-xl border border-slate-200 bg-white" />))}
+        {[0, 1, 2].map((i) => (<div key={i} className="h-16 border border-[#d8d0bd] bg-[#fffdf6]" />))}
       </div>
       <div className="mt-6 grid gap-8 md:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-5"><div className="mx-auto aspect-[3/4] w-full max-w-xs rounded-lg bg-slate-200" /><div className="mx-auto mt-4 h-3 w-2/3 rounded bg-slate-200" /></div>
-        <div className="text-center"><div className="mx-auto h-7 w-1/2 rounded bg-slate-200" /><div className="mx-auto mt-3 h-4 w-1/3 rounded bg-slate-200" /><div className="mt-4 rounded-xl bg-emerald-50 p-4"><div className="mx-auto h-4 w-1/2 rounded bg-slate-200" /><div className="mx-auto mt-3 h-9 w-2/3 rounded bg-slate-200" /></div><div className="mt-3 h-20 rounded-xl border border-amber-200 bg-amber-50" /><div className="mt-5 h-36 rounded-xl border-2 border-dashed border-slate-200 bg-white" /><div className="mt-3 h-12 rounded-lg bg-slate-200" /></div>
+        <div className="border border-[#d8d0bd] bg-[#fffdf6] p-5"><div className="mx-auto aspect-[3/4] w-full max-w-xs bg-[#e7dfca]" /><div className="mx-auto mt-4 h-3 w-2/3 bg-[#e7dfca]" /></div>
+        <div className="text-center"><div className="mx-auto h-7 w-1/2 bg-[#e7dfca]" /><div className="mx-auto mt-3 h-4 w-1/3 bg-[#e7dfca]" /><div className="mt-4 bg-[#024524] p-4"><div className="mx-auto h-4 w-1/2 bg-[#d9e8c7]" /><div className="mx-auto mt-3 h-9 w-2/3 bg-white" /></div><div className="mt-3 h-20 border border-amber-300 bg-amber-50" /><div className="mt-5 h-36 border-2 border-dashed border-[#c9c0aa] bg-[#fffdf6]" /><div className="mt-3 h-12 rounded-md bg-[#ddd6c3]" /></div>
       </div>
     </div>
   );
@@ -166,50 +166,50 @@ export default function PaymentView({ orderId }: { orderId: string }) {
     refunded: "Dikembalikan",
   };
   const contextCard = (
-    <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5">
-      <p className="-mx-5 -mt-5 rounded-t-xl bg-emerald-600 px-5 py-3 text-center text-base font-extrabold text-white">Ringkasan pesanan</p>
-      <dl className="mt-3 grid gap-3 text-center text-sm sm:grid-cols-2">
-        <div><dt className="text-slate-500">Produk</dt><dd className="font-semibold text-slate-900">{name}</dd></div>
-        <div><dt className="text-slate-500">Nomor pesanan</dt><dd className="font-semibold text-slate-900">#{order.id.slice(0, 8)}</dd></div>
-        <div><dt className="text-slate-500">Paket</dt><dd className="font-semibold text-slate-900">1 {order.groups?.products?.period === "tahun" ? "tahun" : "bulan"}{order.groups?.seats_total ? `, untuk ${order.groups.seats_total} user` : ""}</dd></div>
-        <div><dt className="text-slate-500">Total harga</dt><dd className="font-semibold text-slate-900">{formatRupiah(order.amount)}</dd></div>
-        <div><dt className="text-slate-500">Sudah dibayar</dt><dd className="font-semibold text-slate-900">{formatRupiah(order.paid_amount)}</dd></div>
-        <div><dt className="text-slate-500">Tahap / status</dt><dd className="font-semibold text-slate-900">{order.stage === "settlement" ? "Pelunasan" : isFull ? "Lunas" : `DP ${order.dp_percent}%`} · {statusLabel[order.status] ?? order.status}</dd></div>
-        {order.created_at && (<div><dt className="text-slate-500">Dipesan pada</dt><dd className="font-semibold text-slate-900">{fmtDateTime(order.created_at)}</dd></div>)}
-        {order.expires_at && order.status !== "paid" && (<div><dt className="text-slate-500">Batas bayar</dt><dd className="font-semibold text-slate-900">{fmtDateTime(order.expires_at)} WIB</dd></div>)}
+    <div className="mt-6 border border-[#d8d0bd] bg-[#fffdf6] p-5 shadow-[6px_6px_0_#e7dfca]">
+      <p className="-mx-5 -mt-5 bg-[#024524] px-5 py-3 text-center text-base font-extrabold text-white">Ringkasan pesanan</p>
+      <dl className="mt-3 grid gap-x-6 gap-y-3 text-center text-sm sm:grid-cols-2">
+        <div><dt className="font-mono text-xs uppercase tracking-wide text-[#526258]">Produk</dt><dd className="mt-0.5 font-bold tabular-nums text-[#14231b]">{name}</dd></div>
+        <div><dt className="font-mono text-xs uppercase tracking-wide text-[#526258]">Nomor pesanan</dt><dd className="mt-0.5 font-bold tabular-nums text-[#14231b]">#{order.id.slice(0, 8)}</dd></div>
+        <div><dt className="font-mono text-xs uppercase tracking-wide text-[#526258]">Paket</dt><dd className="mt-0.5 font-bold tabular-nums text-[#14231b]">1 {order.groups?.products?.period === "tahun" ? "tahun" : "bulan"}{order.groups?.seats_total ? `, untuk ${order.groups.seats_total} user` : ""}</dd></div>
+        <div><dt className="font-mono text-xs uppercase tracking-wide text-[#526258]">Total harga</dt><dd className="mt-0.5 font-bold tabular-nums text-[#14231b]">{formatRupiah(order.amount)}</dd></div>
+        <div><dt className="font-mono text-xs uppercase tracking-wide text-[#526258]">Sudah dibayar</dt><dd className="mt-0.5 font-bold tabular-nums text-[#14231b]">{formatRupiah(order.paid_amount)}</dd></div>
+        <div><dt className="font-mono text-xs uppercase tracking-wide text-[#526258]">Tahap / status</dt><dd className="mt-0.5 font-bold tabular-nums text-[#14231b]">{order.stage === "settlement" ? "Pelunasan" : isFull ? "Lunas" : `DP ${order.dp_percent}%`} · {statusLabel[order.status] ?? order.status}</dd></div>
+        {order.created_at && (<div><dt className="font-mono text-xs uppercase tracking-wide text-[#526258]">Dipesan pada</dt><dd className="mt-0.5 font-bold tabular-nums text-[#14231b]">{fmtDateTime(order.created_at)}</dd></div>)}
+        {order.expires_at && order.status !== "paid" && (<div><dt className="font-mono text-xs uppercase tracking-wide text-[#526258]">Batas bayar</dt><dd className="mt-0.5 font-bold tabular-nums text-[#14231b]">{fmtDateTime(order.expires_at)} WIB</dd></div>)}
       </dl>
     </div>
   );
   const waButton = (
-    <a href={waLink(`Halo pa(un)tungan, saya mau bertanya soal pesanan ${order.id.slice(0, 8)} (${name}).`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700">
+    <a href={waLink(`Halo pa(un)tungan, saya mau bertanya soal pesanan ${order.id.slice(0, 8)} (${name}).`)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#024524] px-4 py-2 font-bold text-white transition hover:bg-[#01351c] active:translate-y-px">
       <MessageCircle size={18} /> Hubungi admin via WhatsApp
     </a>
   );
   const ordersButton = (
-    <Link href="/pesanan" className="inline-block rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-800 hover:border-emerald-600 hover:text-emerald-700">Ke pesanan saya</Link>
+    <Link href="/pesanan" className="inline-flex min-h-11 items-center rounded-md border border-[#9fb09a] bg-[#fffdf6] px-4 py-2 font-bold text-[#024524] transition hover:border-[#024524] active:translate-y-px">Ke pesanan saya</Link>
   );
 
   if (order.status === "paid") {
     if (!accessLoaded) {
-      return (<div><div className="animate-pulse rounded-xl border border-slate-200 bg-white p-6 text-center"><p className="font-semibold text-slate-600">Memuat status...</p><div className="mx-auto mt-4 h-3 w-2/3 rounded bg-slate-200" /><div className="mx-auto mt-2 h-3 w-1/2 rounded bg-slate-200" /></div>{contextCard}</div>);
+      return (<div><div className="animate-pulse border border-[#d8d0bd] bg-[#fffdf6] p-6 text-center" role="status"><p className="font-semibold text-[#43534a]">Memuat status...</p><div className="mx-auto mt-4 h-3 w-2/3 bg-[#e7dfca]" /><div className="mx-auto mt-2 h-3 w-1/2 bg-[#e7dfca]" /></div>{contextCard}</div>);
     }
     const accessActive = access?.state === "active" && access.expires_at;
     const revoked = access?.state === "revoked";
     const expired = access?.state === "expired";
     const panel = accessActive
-      ? { cls: "border-emerald-200 bg-emerald-50", head: "text-emerald-800", body: "text-emerald-700", title: "Pembayaran lunas dikonfirmasi", text: `Aksesmu sudah tersedia, berlaku s.d. ${fmtDate(access!.expires_at!)} (${remainingLabel(access!.expires_at!)}).` }
+      ? { cls: "border-[#9fb09a] bg-[#eef5e4]", head: "text-[#024524]", body: "text-[#43534a]", title: "Pembayaran lunas dikonfirmasi", text: `Aksesmu sudah tersedia, berlaku s.d. ${fmtDate(access!.expires_at!)} (${remainingLabel(access!.expires_at!)}).` }
       : revoked
         ? { cls: "border-red-200 bg-red-50", head: "text-red-800", body: "text-red-700", title: "Akses pesanan ini sudah dicabut", text: "Pembayaranmu sudah lunas, tetapi akses untuk pesanan ini sudah dicabut. Hubungi admin lewat WhatsApp bila perlu penjelasan." }
         : expired
           ? { cls: "border-amber-200 bg-amber-50", head: "text-amber-800", body: "text-amber-700", title: "Masa berlaku akses sudah berakhir", text: "Silakan pesan lagi untuk memperpanjang langgananmu." }
-          : { cls: "border-sky-200 bg-sky-50", head: "text-sky-800", body: "text-sky-700", title: "Pembayaran lunas, akses sedang disiapkan", text: "Kami kabari lewat WhatsApp begitu siap, lalu akses bisa dibuka dari halaman ini." };
+          : { cls: "border-[#c9c0aa] bg-[#fffdf6]", head: "text-[#14231b]", body: "text-[#43534a]", title: "Pembayaran lunas, akses sedang disiapkan", text: "Kami kabari lewat WhatsApp begitu siap, lalu akses bisa dibuka dari halaman ini." };
     return (
       <div>
-        <div className={`rounded-xl border p-6 text-center ${panel.cls}`}>
-          <p className={`text-lg font-bold ${panel.head}`}>{panel.title}</p>
-          <p className={`mt-1 text-sm ${panel.body}`}>{name}. {panel.text}</p>
+        <div className={`border p-6 text-center ${panel.cls}`}>
+          <p className={`text-xl font-extrabold ${panel.head}`}>{panel.title}</p>
+          <p className={`mx-auto mt-2 max-w-xl text-sm leading-6 ${panel.body}`}>{name}. {panel.text}</p>
           <div className="mt-4 flex flex-wrap justify-center gap-3">
-            {accessActive && (<Link href={`/pesanan/${order.id}/akses`} className="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700">Lihat akses</Link>)}
+            {accessActive && (<Link href={`/pesanan/${order.id}/akses`} className="inline-flex min-h-11 items-center rounded-md bg-[#024524] px-4 py-2 font-bold text-white transition hover:bg-[#01351c] active:translate-y-px">Lihat akses</Link>)}
             {waButton}{ordersButton}
           </div>
         </div>
@@ -220,9 +220,9 @@ export default function PaymentView({ orderId }: { orderId: string }) {
   if (order.status === "dp_paid") {
     return (
       <div>
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-6 text-center">
-          <p className="text-lg font-bold text-emerald-800">DP terverifikasi</p>
-          <p className="mt-1 text-sm text-emerald-700">{name}. Sisa pembayaran {formatRupiah(order.amount - order.paid_amount)} akan ditagih setelah akun siap. Kami akan menghubungimu lewat WhatsApp.</p>
+        <div className="border border-[#9fb09a] bg-[#eef5e4] p-6 text-center">
+          <p className="text-xl font-extrabold text-[#024524]">DP terverifikasi</p>
+          <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-[#43534a]">{name}. Sisa pembayaran {formatRupiah(order.amount - order.paid_amount)} akan ditagih setelah akun siap. Kami akan menghubungimu lewat WhatsApp.</p>
           <div className="mt-4 flex flex-wrap justify-center gap-3">{waButton}{ordersButton}</div>
         </div>
         {contextCard}
@@ -232,9 +232,9 @@ export default function PaymentView({ orderId }: { orderId: string }) {
   if (order.status === "cancelled" || order.status === "refunded") {
     return (
       <div>
-        <div className="rounded-xl border border-slate-200 bg-white p-6 text-center">
-          <p className="font-semibold text-slate-800">Pesanan ini sudah tidak aktif (dibatalkan, kedaluwarsa, atau dikembalikan).</p>
-          <div className="mt-4 flex flex-wrap justify-center gap-3">{waButton}<Link href="/#katalog" className="inline-block rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700">Pesan lagi</Link>{ordersButton}</div>
+        <div className="border border-[#d8d0bd] bg-[#fffdf6] p-6 text-center">
+          <p className="font-bold text-[#14231b]">Pesanan ini sudah tidak aktif (dibatalkan, kedaluwarsa, atau dikembalikan).</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-3">{waButton}<Link href="/#katalog" className="inline-flex min-h-11 items-center rounded-md bg-[#024524] px-4 py-2 font-bold text-white transition hover:bg-[#01351c] active:translate-y-px">Pesan lagi</Link>{ordersButton}</div>
         </div>
         {contextCard}
       </div>
@@ -252,14 +252,14 @@ export default function PaymentView({ orderId }: { orderId: string }) {
     <div>
     <ol className="mb-6 grid gap-3 text-sm sm:grid-cols-3">
       {["Pindai QRIS", `Bayar nominal persis ${formatRupiah(total)}`, "Unggah bukti pembayaran"].map((step,i)=>(
-        <li key={step} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-600 font-bold text-white">{i+1}</span>{step}</li>
+        <li key={step} className="flex min-h-14 items-center gap-3 border border-[#d8d0bd] bg-[#fffdf6] p-3 font-semibold leading-6 text-[#24352b]"><span className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#83cd11] font-mono font-extrabold text-[#14231b]">{i+1}</span>{step}</li>
       ))}
     </ol>
     <div className="grid gap-8 md:grid-cols-2">
-      <div className="rounded-xl border border-slate-200 bg-white p-5 text-center">
+      <div className="border border-[#d8d0bd] bg-white p-5 text-center shadow-[6px_6px_0_#e7dfca]">
         <div className="relative mx-auto w-full max-w-xs">
           {!qrLoaded && (
-            <div className="flex aspect-[3/4] w-full animate-pulse flex-col items-center justify-center gap-2 rounded-lg bg-slate-100 text-slate-500">
+            <div className="flex aspect-[3/4] w-full animate-pulse flex-col items-center justify-center gap-2 bg-[#f7f3e8] text-[#526258]">
               <Loader2 size={28} className="animate-spin" />
               <p className="text-sm">Memuat QRIS...</p>
             </div>
@@ -267,27 +267,27 @@ export default function PaymentView({ orderId }: { orderId: string }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/qris.png" alt="QRIS pa(un)tungan" onLoad={() => setQrLoaded(true)} className={`w-full ${qrLoaded ? "" : "hidden"}`} />
         </div>
-        <p className="mt-3 text-xs text-slate-500">Pindai dengan aplikasi bank atau e-wallet apa pun yang mendukung QRIS.</p>
-        <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">Nama merchant yang muncul saat memindai adalah nama terdaftar pada QRIS kami. Pastikan nominalnya persis sebelum membayar.</p>
-        <a href="/qris.png" download="qris-pauntungan.png" className="mt-3 inline-flex items-center gap-2 rounded-lg border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:border-emerald-600">
+        <p className="mt-3 text-xs leading-5 text-[#526258]">Pindai dengan aplikasi bank atau e-wallet apa pun yang mendukung QRIS.</p>
+        <p className="mt-2 border border-dashed border-[#c9c0aa] bg-[#f7f3e8] px-3 py-2 text-xs leading-5 text-[#43534a]">Nama merchant yang muncul saat memindai adalah nama terdaftar pada QRIS kami. Pastikan nominalnya persis sebelum membayar.</p>
+        <a href="/qris.png" download="qris-pauntungan.png" className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-md border border-[#024524] bg-white px-4 py-2 text-sm font-bold text-[#024524] transition hover:bg-[#eef5e4] active:translate-y-px">
           <Download size={16} /> Simpan gambar QR
         </a>
       </div>
 
       <div className="text-center">
-        <h1 className="text-xl font-extrabold text-slate-900">{title}</h1>
-        <p className="mt-1 text-sm text-slate-600">{name}</p>
+        <h1 className="text-2xl font-extrabold tracking-tight text-[#14231b]">{title}</h1>
+        <p className="mt-1 text-sm font-semibold text-[#526258]">{name}</p>
 
-        <div className="mt-4 rounded-xl bg-emerald-50 p-4">
-          <p className="text-sm text-emerald-800">Nominal yang harus dibayar</p>
-          <div className="flex flex-wrap items-center justify-center gap-3"><p className="text-3xl font-extrabold text-emerald-900">{formatRupiah(total)}</p>
-          <button type="button" onClick={copyAmount} className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-sm font-semibold text-emerald-800 hover:border-emerald-600">{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? "Tersalin" : "Salin nominal"}</button></div>
-          <p className="mt-1 text-xs text-emerald-800">
+        <div className="mt-4 bg-[#024524] p-5 text-white shadow-[6px_6px_0_#d9e8c7]">
+          <p className="font-mono text-xs font-bold uppercase tracking-wide text-[#d9e8c7]">Nominal yang harus dibayar</p>
+          <div className="flex flex-wrap items-center justify-center gap-3"><p className="text-3xl font-extrabold tabular-nums text-white">{formatRupiah(total)}</p>
+          <button type="button" onClick={copyAmount} className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-[#83cd11] px-3 py-2 text-sm font-extrabold text-[#14231b] transition hover:bg-[#96dd2b] active:translate-y-px">{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? "Tersalin" : "Salin nominal"}</button></div>
+          <p className="mt-2 text-xs leading-5 text-[#d9e8c7]">
             {formatRupiah(due)} + kode unik {order.unique_code}. Bayar <b>tepat sesuai nominal</b>, termasuk kode unik,
             agar pembayaranmu bisa kami cocokkan.
           </p>
           {!isFull && (
-            <p className="mt-2 text-xs text-emerald-800">
+            <p className="mt-2 border-t border-dashed border-[#4d7a5f] pt-2 text-xs leading-5 text-[#d9e8c7]">
               Harga total {formatRupiah(order.amount)}
               {order.stage === "dp"
                 ? `. Sisa ${formatRupiah(order.amount - order.dp_amount)} dibayar saat akun siap.`
@@ -297,26 +297,26 @@ export default function PaymentView({ orderId }: { orderId: string }) {
         </div>
 
         {order.expires_at && !waiting && (
-          <div className="mt-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <div className="mt-3 border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
             <span className="inline-flex items-center gap-1.5"><Timer size={18} className="text-amber-600" /> Sisa waktu bayar <b className="text-base tabular-nums">{countdown}</b></span>
             <span className="mt-0.5 block">Bayar sebelum <b>{fmtDateTime(order.expires_at)} WIB</b>. Setelah itu pesanan dibatalkan.</span>
           </div>
         )}
 
         {order.status === "pending" && order.reject_reason && (
-          <p className="mt-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p className="mt-3 border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-800" role="alert">
             Bukti sebelumnya ditolak: {order.reject_reason}. Silakan kirim ulang.
           </p>
         )}
 
         {waiting && (
-          <div className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <div className="mt-4 border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
             Bukti pembayaran sudah kami terima dan sedang diverifikasi. Kamu bisa mengirim ulang foto di bawah kalau salah unggah.
           </div>
         )}
 
         <div className="mt-5">
-          <p className="text-sm font-medium text-slate-700">
+          <p className="text-sm font-bold text-[#24352b]">
             {waiting ? "Kirim ulang bukti pembayaran" : "Unggah bukti pembayaran (JPG, PNG, WEBP, maks. 3 MB)"}
           </p>
           <input
@@ -327,15 +327,15 @@ export default function PaymentView({ orderId }: { orderId: string }) {
             className="hidden"
           />
           {file && preview ? (
-            <div className="mt-2 flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
+            <div className="mt-2 flex items-center gap-3 border border-[#d8d0bd] bg-[#fffdf6] p-3 text-left">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={preview} alt="Pratinjau bukti pembayaran" className="h-16 w-16 rounded-lg object-cover" />
+              <img src={preview} alt="Pratinjau bukti pembayaran" className="h-16 w-16 object-cover" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-slate-800">{file.name}</p>
-                <p className="text-xs text-slate-500">{(file.size / 1024).toFixed(0)} KB</p>
-                <button type="button" onClick={() => fileInputRef.current?.click()} className="mt-1 text-sm font-semibold text-emerald-700 hover:underline">Ganti gambar</button>
+                <p className="truncate text-sm font-bold text-[#14231b]">{file.name}</p>
+                <p className="text-xs text-[#526258]">{(file.size / 1024).toFixed(0)} KB</p>
+                <button type="button" onClick={() => fileInputRef.current?.click()} className="mt-1 inline-flex min-h-11 items-center text-sm font-bold text-[#024524] underline decoration-[#83cd11] decoration-2 underline-offset-4">Ganti gambar</button>
               </div>
-              <button type="button" aria-label="Hapus gambar bukti" onClick={() => pickFile(null)} className="rounded-full border border-slate-300 p-1.5 text-slate-600 hover:border-red-400 hover:text-red-600">
+              <button type="button" aria-label="Hapus gambar bukti" onClick={() => pickFile(null)} className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md border border-[#c9c0aa] text-[#43534a] transition hover:border-red-500 hover:text-red-700 active:translate-y-px">
                 <X size={16} />
               </button>
             </div>
@@ -346,7 +346,7 @@ export default function PaymentView({ orderId }: { orderId: string }) {
               onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
               onDragLeave={() => setDragOver(false)}
               onDrop={(e) => { e.preventDefault(); setDragOver(false); pickFile(e.dataTransfer.files?.[0] ?? null); }}
-              className={`mt-2 flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-sm ${dragOver ? "border-emerald-500 bg-emerald-50 text-emerald-800" : "border-slate-300 bg-white text-slate-600 hover:border-emerald-500 hover:text-emerald-800"}`}
+              className={`mt-2 flex min-h-36 w-full flex-col items-center justify-center gap-2 border-2 border-dashed px-4 py-6 text-sm transition ${dragOver ? "border-[#024524] bg-[#eef5e4] text-[#024524]" : "border-[#b9ad8f] bg-[#fffdf6] text-[#43534a] hover:border-[#024524] hover:text-[#024524]"}`}
             >
               <ImagePlus size={28} />
               <span className="font-semibold">Pilih gambar bukti</span>
@@ -356,19 +356,19 @@ export default function PaymentView({ orderId }: { orderId: string }) {
           <button
             onClick={submitProof}
             disabled={!file || busy}
-            className="mt-3 w-full rounded-lg bg-emerald-600 py-3 font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:hover:bg-slate-200"
+            className="mt-3 min-h-12 w-full rounded-md bg-[#024524] px-5 py-3 font-extrabold text-white transition hover:bg-[#01351c] active:translate-y-px disabled:cursor-not-allowed disabled:bg-[#ddd6c3] disabled:text-[#43534a] disabled:hover:bg-[#ddd6c3]"
           >
             {busy ? "Mengunggah..." : "Kirim bukti pembayaran"}
           </button>
-          {!file && <p className="mt-2 text-xs text-slate-500">Pilih gambar bukti dulu untuk mengirim.</p>}
-          {error && <p className="mt-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+          {!file && <p className="mt-2 text-xs text-[#526258]">Pilih gambar bukti dulu untuk mengirim.</p>}
+          {error && <p className="mt-3 border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-800" role="alert">{error}</p>}
         </div>
 
         <a
           href={waLink(`Halo pa(un)tungan, saya sudah bayar pesanan ${order.id.slice(0, 8)} sebesar ${formatRupiah(total)}.`)}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-4 inline-block text-sm font-semibold text-emerald-700 hover:underline"
+          className="mt-4 inline-flex min-h-11 items-center text-sm font-bold text-[#024524] underline decoration-[#83cd11] decoration-2 underline-offset-4"
         >
           Ada kendala? Hubungi kami via WhatsApp
         </a>
