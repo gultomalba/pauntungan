@@ -490,8 +490,8 @@ export default function ProductDetail({ slug }: { slug: string }) {
                 </p>
                 <p className="mt-2 border-t border-dashed border-[#cbd5c0] pt-3 text-sm font-extrabold tabular-nums text-[#024524]">
                   {formatRupiah(item.price_per_seat)}
-                  <span className="text-xs font-semibold text-[#526258]">
-                    {" "}/ orang / {item.period === "tahun" ? "tahun" : "bulan"}
+                  <span className="mt-0.5 block text-xs font-semibold text-[#526258]">
+                    per orang / {item.period === "tahun" ? "tahun" : "bulan"}
                   </span>
                 </p>
               </Link>
