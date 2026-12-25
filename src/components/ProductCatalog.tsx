@@ -149,7 +149,7 @@ export default function ProductCatalog({ initialQuery = "" }: { initialQuery?: s
               <p className="mt-4 min-h-10 text-sm font-bold leading-5 text-[#14231b] group-hover:text-[#024524]">
                 {p.name}
               </p>
-              <p className="mt-2 border-t border-dashed border-[#cbd5c0] pt-3 font-mono text-sm font-semibold text-[#024524]">
+              <p className="mt-2 border-t border-dashed border-[#cbd5c0] pt-3 text-sm font-extrabold tabular-nums text-[#024524]">
                 {formatRupiah(p.price_per_seat)}
                 <span className="font-sans text-xs font-medium text-[#526258]">
                   {" "}/ orang / {p.period === "tahun" ? "tahun" : "bulan"}
