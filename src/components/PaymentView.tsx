@@ -42,7 +42,12 @@ export default function PaymentView({ orderId }: { orderId: string }) {
 
   function pickFile(f: File | null) {
     setError(null);
-    if (!f) { setFile(null); setPreview(null); return; }
+    if (!f) {
+      if (preview) URL.revokeObjectURL(preview);
+      setFile(null);
+      setPreview(null);
+      return;
+    }
     if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) {
       setError("Format bukti harus JPG, PNG, atau WEBP.");
       return;
@@ -51,24 +56,26 @@ export default function PaymentView({ orderId }: { orderId: string }) {
       setError("Ukuran foto maksimal 3 MB.");
       return;
     }
+    if (preview) URL.revokeObjectURL(preview);
     setFile(f);
     setPreview(URL.createObjectURL(f));
   }
 
+  // Hitung mundur hanya tampil saat menunggu pembayaran, jadi interval
+  // per detik hanya jalan pada status itu.
+  const countdownActive = order?.status === "pending" && !!order.expires_at;
   useEffect(() => {
+    if (!countdownActive) return;
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
-  }, []);
+  }, [countdownActive]);
 
-  const load = useCallback(async () => {
+  const fetchOrder = useCallback(async () => {
     const supabase = createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) {
-      router.push("/masuk");
-      return;
-    }
+    if (!user) return { kind: "redirect" } as const;
     const { data } = await supabase
       .from("orders")
       .select(
@@ -76,24 +83,46 @@ export default function PaymentView({ orderId }: { orderId: string }) {
       )
       .eq("id", orderId)
       .maybeSingle();
-    if (!data) {
-      setMissing(true);
-      return;
-    }
+    if (!data) return { kind: "missing" } as const;
     const loaded = data as unknown as Order;
-    setOrder(loaded);
+    let accessStatus: MyAccessStatus | null = null;
     if (loaded.status === "paid") {
       const { data: status } = await supabase.rpc("get_my_access_status", { p_order_id: orderId });
-      if (status) setAccess(status as MyAccessStatus);
-      setAccessLoaded(true);
-    } else {
-      setAccessLoaded(true);
+      if (status) accessStatus = status as MyAccessStatus;
     }
-  }, [orderId, router]);
+    return { kind: "ok", order: loaded, access: accessStatus } as const;
+  }, [orderId]);
+
+  const applyOrder = useCallback(
+    (result: Awaited<ReturnType<typeof fetchOrder>>) => {
+      if (result.kind === "redirect") {
+        router.push("/masuk");
+        return;
+      }
+      if (result.kind === "missing") {
+        setMissing(true);
+        return;
+      }
+      setOrder(result.order);
+      if (result.access) setAccess(result.access);
+      setAccessLoaded(true);
+    },
+    [router]
+  );
+
+  const load = useCallback(async () => {
+    applyOrder(await fetchOrder());
+  }, [applyOrder, fetchOrder]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let cancelled = false;
+    fetchOrder().then((result) => {
+      if (!cancelled) applyOrder(result);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [applyOrder, fetchOrder]);
 
   async function submitProof() {
     if (!file || !order) return;
@@ -122,8 +151,7 @@ export default function PaymentView({ orderId }: { orderId: string }) {
     const { error } = await supabase.rpc("submit_payment_proof", { p_order_id: order.id, p_path: path });
     if (error) setError(error.message);
     else {
-      setFile(null);
-      setPreview(null);
+      pickFile(null);
       await load();
     }
     setBusy(false);

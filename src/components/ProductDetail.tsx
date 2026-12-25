@@ -73,6 +73,17 @@ export default function ProductDetail({ slug }: { slug: string }) {
         setState("notfound");
         return;
       }
+      // Grup terbuka dan pool produk serupa tidak saling bergantung,
+      // jadi keduanya diminta bersamaan, bukan antre satu-satu.
+      const poolPromise = supabase
+        .from("products")
+        .select(
+          "id, slug, name, description, price_per_seat, period, logo_url, is_popular, delivery_type",
+        )
+        .eq("is_active", true)
+        .neq("slug", slug)
+        .order("is_popular", { ascending: false })
+        .limit(200);
       const { data: g } = await supabase
         .from("groups")
         .select("id, seats_total")
@@ -87,15 +98,7 @@ export default function ProductDetail({ slug }: { slug: string }) {
 
       // Produk serupa: utamakan kata kunci/kategori yang sama dan jenis
       // pengiriman yang sama, sisanya diisi produk populer.
-      const { data: pool } = await supabase
-        .from("products")
-        .select(
-          "id, slug, name, description, price_per_seat, period, logo_url, is_popular, delivery_type",
-        )
-        .eq("is_active", true)
-        .neq("slug", slug)
-        .order("is_popular", { ascending: false })
-        .limit(200);
+      const { data: pool } = await poolPromise;
       if (pool) {
         const stop = new Set([
           "premium", "pro", "plus", "plan", "paket", "akun", "langganan",

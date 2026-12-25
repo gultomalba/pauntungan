@@ -36,16 +36,19 @@ const stageLabel = (o: Row) =>
 
 export default function AdminOrders() {
   const [tab, setTab] = useState("awaiting_verification");
-  const [rows, setRows] = useState<Row[] | null>(null);
+  // Baris diikat ke tab-nya, jadi ganti tab otomatis
+  // menampilkan status memuat tanpa setState di effect.
+  const [rowsState, setRowsState] = useState<{ key: string; rows: Row[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [proofs, setProofs] = useState<Record<string, string>>({});
   const [confirming, setConfirming] = useState<{ id: string; kind: "confirm" | "settle" } | null>(null);
   const [rejecting, setRejecting] = useState<{ id: string; reason: string } | null>(null);
 
-  const load = useCallback(async () => {
-    setRows(null);
-    setError(null);
+  const rowsKey = tab;
+  const rows = rowsState && rowsState.key === rowsKey ? rowsState.rows : null;
+
+  const fetchRows = useCallback(async () => {
     const { data, error } = await createClient()
       .from("orders")
       .select(
@@ -54,13 +57,31 @@ export default function AdminOrders() {
       .eq("status", tab)
       .order("created_at", { ascending: false })
       .limit(100);
-    if (error) setError("Gagal memuat pesanan.");
-    else setRows(data as unknown as Row[]);
+    if (error) return { kind: "error" } as const;
+    return { kind: "ok", rows: data as unknown as Row[] } as const;
   }, [tab]);
 
+  const applyRows = useCallback(
+    (key: string, result: Awaited<ReturnType<typeof fetchRows>>) => {
+      if (result.kind === "error") setError("Gagal memuat pesanan.");
+      else setRowsState({ key, rows: result.rows });
+    },
+    []
+  );
+
+  const load = useCallback(async () => {
+    applyRows(rowsKey, await fetchRows());
+  }, [applyRows, fetchRows, rowsKey]);
+
   useEffect(() => {
-    load();
-  }, [load]);
+    let cancelled = false;
+    fetchRows().then((result) => {
+      if (!cancelled) applyRows(rowsKey, result);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [applyRows, fetchRows, rowsKey]);
 
   async function showProof(o: Row) {
     if (!o.proof_path) return;
@@ -107,7 +128,10 @@ export default function AdminOrders() {
             key={t.key}
             type="button"
             aria-pressed={tab === t.key}
-            onClick={() => setTab(t.key)}
+            onClick={() => {
+              setError(null);
+              setTab(t.key);
+            }}
             className={`inline-flex min-h-11 items-center rounded-md px-4 py-2 text-sm font-extrabold transition active:translate-y-px ${
               tab === t.key ? "bg-[#024524] text-white" : "border border-[#b9ad8f] bg-[#fffdf6] text-[#43534a] hover:border-[#024524] hover:text-[#024524]"
             }`}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import {
   deliveryTypeLabels,
@@ -79,21 +79,12 @@ export default function AdminAccessPanel({ orderId, status, productName, custome
     applyInfo(data as AdminOrderAccess);
   }, [orderId, applyInfo]);
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const { data, error } = await createClient().rpc("admin_get_order_access", { p_order_id: orderId });
-      if (cancelled) return;
-      if (error) {
-        setLoadError("Data akses belum bisa dimuat. Pastikan migrasi akses akun sudah dijalankan di Supabase.");
-        return;
-      }
-      applyInfo(data as AdminOrderAccess);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [orderId, applyInfo]);
+  // Data akses baru dimuat saat panel pertama kali dibuka, supaya halaman
+  // admin tidak memanggil RPC untuk setiap baris pesanan sekaligus.
+  function toggleOpen() {
+    if (!open && !info && !loadError) void load();
+    setOpen((v) => !v);
+  }
 
   const isPaid = status === "paid";
   const grantActive = info?.grant_state === "active";
@@ -208,7 +199,7 @@ export default function AdminAccessPanel({ orderId, status, productName, custome
     <div className="mt-5 border-t border-dashed border-[#c9c0aa] pt-4">
       <div className="flex flex-wrap items-center gap-3">
         <button
-          onClick={() => setOpen((v) => !v)}
+          onClick={toggleOpen}
           aria-expanded={open}
           className="inline-flex min-h-11 items-center rounded-md bg-[#024524] px-4 py-2 text-sm font-extrabold text-white transition hover:bg-[#01351c] active:translate-y-px"
         >

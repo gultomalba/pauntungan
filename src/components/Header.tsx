@@ -36,7 +36,8 @@ export default function Header() {
       setIdentity(data?.full_name || user.email || null);
     }
 
-    supabase.auth.getUser().then(({ data }) => checkUser(data.user ?? undefined));
+    // onAuthStateChange langsung mengirim sesi awal (INITIAL_SESSION),
+    // jadi tidak perlu getUser() terpisah yang memicu query profil dobel.
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       checkUser(session?.user);
     });

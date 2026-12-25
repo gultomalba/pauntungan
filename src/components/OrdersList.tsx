@@ -40,25 +40,20 @@ export default function OrdersList() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
+  // Ambil data tanpa menyentuh state: effect dan tombol muat ulang
+  // sama-sama memakai hasil ini, state hanya diubah setelah data tiba.
+  const fetchOrders = useCallback(async () => {
     const supabase = createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) {
-      router.push("/masuk");
-      return;
-    }
+    if (!user) return { kind: "redirect" } as const;
     const { data, error } = await supabase
       .from("orders")
       .select("id, amount, dp_percent, stage, paid_amount, status, created_at, groups(products(name))")
       .order("created_at", { ascending: false });
-    if (error) {
-      setError("Gagal memuat pesanan.");
-      return;
-    }
+    if (error) return { kind: "error" } as const;
     const orders = data as unknown as Row[];
-    setRows(orders);
     // Status akses (tanpa rahasia) untuk pesanan lunas. Bila RPC belum
     // terpasang di database, pesanan tetap tampil sebagai "disiapkan".
     const paid = orders.filter((o) => o.status === "paid");
@@ -68,14 +63,44 @@ export default function OrdersList() {
         return [o.id, status as MyAccessStatus | null] as const;
       })
     );
-    setAccessByOrder(
-      Object.fromEntries(entries.filter(([, s]) => s !== null)) as Record<string, MyAccessStatus>
-    );
-  }, [router]);
+    return {
+      kind: "ok",
+      orders,
+      access: Object.fromEntries(
+        entries.filter(([, s]) => s !== null)
+      ) as Record<string, MyAccessStatus>,
+    } as const;
+  }, []);
+
+  const applyOrders = useCallback(
+    (result: Awaited<ReturnType<typeof fetchOrders>>) => {
+      if (result.kind === "redirect") {
+        router.push("/masuk");
+        return;
+      }
+      if (result.kind === "error") {
+        setError("Gagal memuat pesanan.");
+        return;
+      }
+      setRows(result.orders);
+      setAccessByOrder(result.access);
+    },
+    [router]
+  );
+
+  const load = useCallback(async () => {
+    applyOrders(await fetchOrders());
+  }, [applyOrders, fetchOrders]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let cancelled = false;
+    fetchOrders().then((result) => {
+      if (!cancelled) applyOrders(result);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [applyOrders, fetchOrders]);
 
   async function cancel(id: string) {
     setConfirmCancelId(null);

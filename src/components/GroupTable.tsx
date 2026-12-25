@@ -13,8 +13,10 @@ const PAGE = 20;
 export default function GroupTable() {
   const [batches, setBatches] = useState<Batch[] | undefined>(undefined);
   const [idx, setIdx] = useState(0);
-  const [rows, setRows] = useState<Row[] | null>(null);
-  const [page, setPage] = useState(1);
+  // Baris dan halaman diikat ke batch-nya, jadi pindah grup otomatis
+  // kembali ke halaman 1 dan status memuat tanpa setState di effect.
+  const [rowsState, setRowsState] = useState<{ batchId: string; rows: Row[] } | null>(null);
+  const [pageState, setPageState] = useState<{ batchId: string; page: number } | null>(null);
   const [error, setError] = useState(false);
 
   // daftar grup yang terbuka, yang terbaru di depan
@@ -37,8 +39,6 @@ export default function GroupTable() {
   useEffect(() => {
     if (!batchId) return;
     let cancelled = false;
-    setRows(null);
-    setPage(1);
     createClient()
       .from("group_rows")
       .select("customer, dp_percent, product, price, period")
@@ -48,13 +48,18 @@ export default function GroupTable() {
       .then(({ data, error }) => {
         if (cancelled) return;
         if (error) setError(true);
-        else setRows((data ?? []) as Row[]);
+        else setRowsState({ batchId, rows: (data ?? []) as Row[] });
       });
     return () => {
       cancelled = true;
     };
   }, [batchId]);
 
+  const rows = rowsState && rowsState.batchId === batchId ? rowsState.rows : null;
+  const page = pageState && pageState.batchId === batchId ? pageState.page : 1;
+  const setPage = (next: number) => {
+    if (batchId) setPageState({ batchId, page: next });
+  };
   const list = rows ?? [];
   const totalPrice = list.reduce((s, r) => s + r.price, 0);
   const totalPaid = list.reduce((s, r) => s + Math.round((r.price * r.dp_percent) / 100), 0);
