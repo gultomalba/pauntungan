@@ -23,6 +23,12 @@ const waNumber = (n: string) => n.replace(/\D/g, "").replace(/^0/, "62");
 const inputCls =
   "mt-1.5 min-h-12 w-full rounded-md border border-[#b9ad8f] bg-white px-3.5 py-3 text-base text-[#14231b] outline-none transition focus:border-[#024524]";
 const labelCls = "block text-sm font-bold text-[#24352b]";
+const deliveryTypeShortLabels: Record<DeliveryType, string> = {
+  shared_account: "Akun bersama",
+  invite: "Undangan email",
+  activation_link: "Tautan / kode aktivasi",
+  manual: "Instruksi manual",
+};
 
 /**
  * Panel akses akun untuk satu pesanan di halaman admin.
@@ -296,7 +302,7 @@ export default function AdminAccessPanel({ orderId, status, productName, custome
               >
                 {(Object.keys(deliveryTypeLabels) as DeliveryType[]).map((t) => (
                   <option key={t} value={t}>
-                    {deliveryTypeLabels[t]}
+                    {deliveryTypeShortLabels[t]}
                   </option>
                 ))}
               </select>
