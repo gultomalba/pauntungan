@@ -21,8 +21,8 @@ type Props = {
 
 const waNumber = (n: string) => n.replace(/\D/g, "").replace(/^0/, "62");
 const inputCls =
-  "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none";
-const labelCls = "block text-sm font-medium text-slate-700";
+  "mt-1.5 min-h-12 w-full rounded-md border border-[#b9ad8f] bg-white px-3.5 py-3 text-base text-[#14231b] outline-none transition focus:border-[#024524]";
+const labelCls = "block text-sm font-bold text-[#24352b]";
 
 /**
  * Panel akses akun untuk satu pesanan di halaman admin.
@@ -199,16 +199,17 @@ export default function AdminAccessPanel({ orderId, status, productName, custome
     `Demi keamanan, kredensial tidak kami kirim lewat WhatsApp.`;
 
   return (
-    <div className="mt-4 border-t border-slate-100 pt-3">
+    <div className="mt-5 border-t border-dashed border-[#c9c0aa] pt-4">
       <div className="flex flex-wrap items-center gap-3">
         <button
           onClick={() => setOpen((v) => !v)}
-          className="rounded-lg bg-[#024524] px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+          aria-expanded={open}
+          className="inline-flex min-h-11 items-center rounded-md bg-[#024524] px-4 py-2 text-sm font-extrabold text-white transition hover:bg-[#01351c] active:translate-y-px"
         >
           {isPaid ? "Kirim akses" : "Siapkan akses"}
         </button>
         {info && (
-          <span className="text-sm text-slate-600">
+          <span className="text-sm font-semibold leading-6 text-[#526258]">
             {grantActive && info.grant_expires_at
               ? `Akses sudah terkirim, berlaku s.d. ${fmtDate(info.grant_expires_at)}.`
               : info.grant_state === "revoked"
@@ -226,7 +227,7 @@ export default function AdminAccessPanel({ orderId, status, productName, custome
           <button
             onClick={() => setRevoking("")}
             disabled={busy}
-            className="text-sm font-semibold text-red-600 hover:underline disabled:opacity-50"
+            className="inline-flex min-h-11 items-center rounded-md border border-red-300 bg-white px-4 py-2 text-sm font-extrabold text-red-800 transition hover:border-red-500 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50"
           >
             Cabut akses
           </button>
@@ -234,38 +235,38 @@ export default function AdminAccessPanel({ orderId, status, productName, custome
       </div>
 
       {revoking !== null && (
-        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          <label className="flex flex-wrap items-center gap-2">
+        <div className="mt-3 flex flex-wrap items-center gap-3 border border-amber-300 bg-amber-50 px-3 py-3 text-sm leading-6 text-amber-950">
+          <label className="flex flex-wrap items-center gap-2 font-semibold">
             Alasan pencabutan akses (akan dilihat pelanggan):
             <input
               value={revoking}
               onChange={(e) => setRevoking(e.target.value)}
               autoFocus
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+              className="min-h-11 rounded-md border border-[#b9ad8f] bg-white px-3 py-2 text-sm text-[#14231b] outline-none focus:border-[#024524]"
             />
           </label>
-          <button onClick={revoke} disabled={busy || !revoking.trim()} className="rounded-lg bg-emerald-600 px-3 py-1 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">Ya</button>
-          <button onClick={() => setRevoking(null)} className="rounded-lg border border-slate-300 bg-white px-3 py-1 font-semibold text-slate-700 hover:border-slate-400">Batal</button>
+          <button onClick={revoke} disabled={busy || !revoking.trim()} className="inline-flex min-h-11 items-center rounded-md bg-[#024524] px-4 py-2 font-extrabold text-white transition hover:bg-[#01351c] active:translate-y-px disabled:cursor-not-allowed disabled:bg-[#ddd6c3] disabled:text-[#43534a]">Ya, lanjutkan</button>
+          <button onClick={() => setRevoking(null)} className="inline-flex min-h-11 items-center rounded-md border border-[#b9ad8f] bg-white px-4 py-2 font-bold text-[#43534a] transition hover:border-[#024524] active:translate-y-px">Tidak jadi</button>
         </div>
       )}
 
-      {loadError && <p className="mt-2 text-sm text-amber-700">{loadError}</p>}
+      {loadError && <p className="mt-3 border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-semibold leading-6 text-amber-950" role="alert">{loadError}</p>}
 
       {(delivered || grantActive) && customerWhatsapp && (
         <a
           href={`https://wa.me/${waNumber(customerWhatsapp)}?text=${encodeURIComponent(waText)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 inline-block rounded-lg border border-emerald-600 px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
+          className="mt-3 inline-flex min-h-11 items-center rounded-md border border-[#024524] bg-white px-4 py-2 text-sm font-extrabold text-[#024524] transition hover:bg-[#eef5e4] active:translate-y-px"
         >
           Kabari pelanggan via WhatsApp (tanpa kredensial)
         </a>
       )}
 
       {open && info && (
-        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <div className="mt-4 border border-[#d8d0bd] bg-[#f7f3e8] p-4 sm:p-5">
           {info.group_access_active && (
-            <div className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+            <div className="mb-4 border border-[#9fb09a] bg-[#eef5e4] px-3 py-2 text-sm leading-6 text-[#24352b]">
               Grup ini sudah punya akses aktif
               {info.group_delivery_type ? ` (${deliveryTypeLabels[info.group_delivery_type]})` : ""}
               {info.group_valid_until ? `, akun berlaku s.d. ${fmtDate(info.group_valid_until)}` : ""}.
@@ -279,7 +280,7 @@ export default function AdminAccessPanel({ orderId, status, productName, custome
             <button
               onClick={deliverExisting}
               disabled={busy}
-              className="mb-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+              className="mb-4 inline-flex min-h-11 items-center rounded-md bg-[#024524] px-4 py-2 text-sm font-extrabold text-white transition hover:bg-[#01351c] active:translate-y-px disabled:cursor-not-allowed disabled:bg-[#ddd6c3] disabled:text-[#43534a]"
             >
               {busy ? "Mengirim..." : "Kirim akses grup yang sudah ada"}
             </button>
@@ -342,7 +343,7 @@ export default function AdminAccessPanel({ orderId, status, productName, custome
                   Tanggal undangan dikirim
                   <input type="date" value={invitedAt} onChange={(e) => setInvitedAt(e.target.value)} className={inputCls} />
                 </label>
-                <p className="text-sm text-slate-600 sm:col-span-2">
+                <p className="text-sm leading-6 text-[#526258] sm:col-span-2">
                   Kirim undangannya dari layanan terkait ke email pelanggan, lalu catat di sini. Jangan pernah meminta
                   kata sandi akun pribadi pelanggan.
                 </p>
@@ -373,24 +374,24 @@ export default function AdminAccessPanel({ orderId, status, productName, custome
               className={inputCls}
             />
           </label>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-2 text-xs font-semibold leading-5 text-[#526258]">
             Instruksi ini tidak terenkripsi: jangan tulis kata sandi/PIN di sini, gunakan kolom khusus di atas.
           </p>
 
-          {error && <p className="mt-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+          {error && <p className="mt-3 border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold leading-6 text-red-800" role="alert">{error}</p>}
 
           {confirmReplace && (
-            <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            <div className="mt-3 flex flex-wrap items-center gap-3 border border-amber-300 bg-amber-50 px-3 py-3 text-sm leading-6 text-amber-950">
               <span>Grup ini sudah punya akses aktif. Menyimpan form ini akan menggantinya untuk semua pelanggan di grup yang sama. Lanjutkan? Yakin?</span>
-              <button onClick={saveAndMaybeDeliver} disabled={busy} className="rounded-lg bg-emerald-600 px-3 py-1 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">Ya</button>
-              <button onClick={() => setConfirmReplace(false)} className="rounded-lg border border-slate-300 bg-white px-3 py-1 font-semibold text-slate-700 hover:border-slate-400">Batal</button>
+              <button onClick={saveAndMaybeDeliver} disabled={busy} className="inline-flex min-h-11 items-center rounded-md bg-[#024524] px-4 py-2 font-extrabold text-white transition hover:bg-[#01351c] active:translate-y-px disabled:cursor-not-allowed disabled:bg-[#ddd6c3] disabled:text-[#43534a]">Ya, lanjutkan</button>
+              <button onClick={() => setConfirmReplace(false)} className="inline-flex min-h-11 items-center rounded-md border border-[#b9ad8f] bg-white px-4 py-2 font-bold text-[#43534a] transition hover:border-[#024524] active:translate-y-px">Tidak jadi</button>
             </div>
           )}
 
           <button
             onClick={saveAndMaybeDeliver}
             disabled={busy}
-            className="mt-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+            className="mt-4 inline-flex min-h-11 items-center rounded-md bg-[#024524] px-4 py-2 text-sm font-extrabold text-white transition hover:bg-[#01351c] active:translate-y-px disabled:cursor-not-allowed disabled:bg-[#ddd6c3] disabled:text-[#43534a]"
           >
             {busy
               ? "Menyimpan..."
@@ -404,7 +405,7 @@ export default function AdminAccessPanel({ orderId, status, productName, custome
           </button>
         </div>
       )}
-      {open && !info && !loadError && <p className="mt-3 text-sm text-slate-500">Memuat data akses...</p>}
+      {open && !info && !loadError && <p className="mt-3 border border-[#d8d0bd] bg-[#f7f3e8] p-4 text-sm text-[#526258]" role="status">Memuat data akses...</p>}
     </div>
   );
 }

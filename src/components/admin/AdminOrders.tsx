@@ -96,18 +96,20 @@ export default function AdminOrders() {
 
   return (
     <div>
-      <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      <p className="border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
         Konfirmasi hanya setelah nominal yang <b>persis sama</b> (termasuk kode unik) terlihat di mutasi rekening atau
         aplikasi merchant. Foto bukti saja belum cukup.
       </p>
 
-      <div className="mt-5 flex flex-wrap gap-2">
+      <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filter status pesanan">
         {tabs.map((t) => (
           <button
             key={t.key}
+            type="button"
+            aria-pressed={tab === t.key}
             onClick={() => setTab(t.key)}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold ${
-              tab === t.key ? "bg-emerald-600 text-white" : "border border-slate-300 bg-white text-slate-700 hover:border-emerald-600"
+            className={`inline-flex min-h-11 items-center rounded-md px-4 py-2 text-sm font-extrabold transition active:translate-y-px ${
+              tab === t.key ? "bg-[#024524] text-white" : "border border-[#b9ad8f] bg-[#fffdf6] text-[#43534a] hover:border-[#024524] hover:text-[#024524]"
             }`}
           >
             {t.label}
@@ -115,21 +117,30 @@ export default function AdminOrders() {
         ))}
       </div>
 
-      {error && <p className="mt-4 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-      {rows === null && !error && <p className="mt-6 text-slate-500">Memuat...</p>}
-      {rows && rows.length === 0 && <p className="mt-6 text-slate-500">Tidak ada pesanan di tab ini.</p>}
+      {error && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800" role="alert">
+          <span>{error}</span>
+          <button type="button" onClick={load} className="inline-flex min-h-11 items-center rounded-md border border-red-300 bg-white px-4 py-2 font-bold text-red-800 transition hover:border-red-500 active:translate-y-px">Muat lagi</button>
+        </div>
+      )}
+      {rows === null && !error && (
+        <div className="mt-6 space-y-3" role="status" aria-label="Memuat pesanan admin">
+          {[0, 1, 2].map((i) => <div key={i} className="h-28 animate-pulse border border-[#d8d0bd] bg-[#fffdf6]" />)}
+        </div>
+      )}
+      {rows && rows.length === 0 && <p className="mt-6 border border-dashed border-[#b9ad8f] bg-[#fffdf6] p-6 text-center font-semibold text-[#526258]">Tidak ada pesanan di tab ini.</p>}
 
       <ul className="mt-5 space-y-4">
         {rows?.map((o) => (
-          <li key={o.id} className="rounded-xl border border-slate-200 bg-white p-4">
+          <li key={o.id} className="border border-[#d8d0bd] border-l-4 border-l-[#83cd11] bg-[#fffdf6] p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="font-semibold text-slate-900">{o.groups?.products?.name ?? "Layanan"}</p>
-                <p className="text-sm text-slate-600">
+                <p className="text-lg font-extrabold text-[#14231b]">{o.groups?.products?.name ?? "Layanan"}</p>
+                <p className="mt-1 text-sm font-semibold text-[#43534a]">
                   {o.profiles?.full_name || "Tanpa nama"}
                   {o.profiles?.whatsapp && <>{" · "}{o.profiles.whatsapp}</>}
                 </p>
-                <p className="mt-1 text-xs text-slate-600">
+                <p className="mt-1 font-mono text-xs text-[#526258]">
                   #{o.id.slice(0, 8)} · dibuat {fmt(o.created_at)}
                   {o.proof_uploaded_at ? ` · bukti ${fmt(o.proof_uploaded_at)}` : ""}
                 </p>
@@ -137,17 +148,17 @@ export default function AdminOrders() {
               <div className="text-right">
                 {o.status === "dp_paid" || o.status === "paid" ? (
                   <>
-                    <p className="text-xs text-slate-500">Harga {formatRupiah(o.amount)}</p>
-                    <p className="text-sm font-bold text-slate-900">Dibayar {formatRupiah(o.paid_amount)}</p>
+                    <p className="text-xs font-semibold tabular-nums text-[#526258]">Harga {formatRupiah(o.amount)}</p>
+                    <p className="mt-1 font-extrabold tabular-nums text-[#024524]">Dibayar {formatRupiah(o.paid_amount)}</p>
                     {o.status === "dp_paid" && (
-                      <p className="text-xs text-slate-500">Sisa {formatRupiah(o.amount - o.paid_amount)}</p>
+                      <p className="mt-1 text-xs font-semibold tabular-nums text-[#526258]">Sisa {formatRupiah(o.amount - o.paid_amount)}</p>
                     )}
                   </>
                 ) : (
                   <>
-                    <p className="text-xs text-slate-500">Harus masuk ({stageLabel(o)})</p>
-                    <p className="text-xl font-extrabold text-slate-900">{formatRupiah(due(o) + o.unique_code)}</p>
-                    <p className="text-xs text-slate-500">kode unik {o.unique_code}</p>
+                    <p className="font-mono text-xs font-bold uppercase tracking-wide text-[#526258]">Harus masuk ({stageLabel(o)})</p>
+                    <p className="mt-1 text-2xl font-extrabold tabular-nums text-[#024524]">{formatRupiah(due(o) + o.unique_code)}</p>
+                    <p className="mt-1 font-mono text-xs font-bold text-[#526258]">kode unik {o.unique_code}</p>
                   </>
                 )}
               </div>
@@ -157,9 +168,9 @@ export default function AdminOrders() {
               <div className="mt-3">
                 {proofs[o.id] ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={proofs[o.id]} alt="Bukti pembayaran" className="max-h-96 rounded-lg border border-slate-200" />
+                  <img src={proofs[o.id]} alt="Bukti pembayaran" className="max-h-96 border border-[#d8d0bd] bg-white" />
                 ) : (
-                  <button onClick={() => showProof(o)} className="text-sm font-semibold text-emerald-700 hover:underline">
+                  <button onClick={() => showProof(o)} className="inline-flex min-h-11 items-center rounded-md border border-[#024524] bg-white px-4 py-2 text-sm font-extrabold text-[#024524] transition hover:bg-[#eef5e4] active:translate-y-px">
                     Lihat bukti pembayaran
                   </button>
                 )}
@@ -171,7 +182,7 @@ export default function AdminOrders() {
                 <button
                   onClick={() => setConfirming({ id: o.id, kind: "confirm" })}
                   disabled={busyId === o.id}
-                  className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                  className="inline-flex min-h-11 items-center rounded-md bg-[#024524] px-4 py-2 text-sm font-extrabold text-white transition hover:bg-[#01351c] active:translate-y-px disabled:cursor-not-allowed disabled:bg-[#ddd6c3] disabled:text-[#43534a]"
                 >
                   Konfirmasi {stageLabel(o)}
                 </button>
@@ -180,7 +191,7 @@ export default function AdminOrders() {
                 <button
                   onClick={() => setRejecting({ id: o.id, reason: "" })}
                   disabled={busyId === o.id}
-                  className="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                  className="inline-flex min-h-11 items-center rounded-md border border-red-300 bg-white px-4 py-2 text-sm font-extrabold text-red-800 transition hover:border-red-500 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Tolak bukti
                 </button>
@@ -189,7 +200,7 @@ export default function AdminOrders() {
                 <button
                   onClick={() => setConfirming({ id: o.id, kind: "settle" })}
                   disabled={busyId === o.id}
-                  className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                  className="inline-flex min-h-11 items-center rounded-md bg-[#024524] px-4 py-2 text-sm font-extrabold text-white transition hover:bg-[#01351c] active:translate-y-px disabled:cursor-not-allowed disabled:bg-[#ddd6c3] disabled:text-[#43534a]"
                 >
                   Minta pelunasan
                 </button>
@@ -197,26 +208,26 @@ export default function AdminOrders() {
             </div>
 
             {rejecting?.id === o.id && (
-              <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
-                <label className="flex flex-wrap items-center gap-2">
+              <div className="mt-3 flex flex-wrap items-center gap-3 border border-amber-300 bg-amber-50 px-3 py-3 text-sm leading-6 text-amber-950">
+                <label className="flex flex-wrap items-center gap-2 font-semibold">
                   Alasan penolakan (akan dilihat pelanggan):
                   <input
                     value={rejecting.reason}
                     onChange={(e) => setRejecting({ id: o.id, reason: e.target.value })}
                     autoFocus
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    className="min-h-11 rounded-md border border-[#b9ad8f] bg-white px-3 py-2 text-sm text-[#14231b] outline-none focus:border-[#024524]"
                   />
                 </label>
-                <button onClick={() => act(o, "reject", rejecting.reason.trim())} disabled={busyId === o.id || !rejecting.reason.trim()} className="rounded-lg bg-emerald-600 px-3 py-1 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">Ya</button>
-                <button onClick={() => setRejecting(null)} className="rounded-lg border border-slate-300 bg-white px-3 py-1 font-semibold text-slate-700 hover:border-slate-400">Batal</button>
+                <button onClick={() => act(o, "reject", rejecting.reason.trim())} disabled={busyId === o.id || !rejecting.reason.trim()} className="inline-flex min-h-11 items-center rounded-md bg-[#024524] px-4 py-2 font-extrabold text-white transition hover:bg-[#01351c] active:translate-y-px disabled:cursor-not-allowed disabled:bg-[#ddd6c3] disabled:text-[#43534a]">Ya, lanjutkan</button>
+                <button onClick={() => setRejecting(null)} className="inline-flex min-h-11 items-center rounded-md border border-[#b9ad8f] bg-white px-4 py-2 font-bold text-[#43534a] transition hover:border-[#024524] active:translate-y-px">Tidak jadi</button>
               </div>
             )}
 
             {confirming?.id === o.id && (
-              <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              <div className="mt-3 flex flex-wrap items-center gap-3 border border-amber-300 bg-amber-50 px-3 py-3 text-sm leading-6 text-amber-950">
                 <span>{confirmMessage(o, confirming.kind)} Yakin?</span>
-                <button onClick={() => act(o, confirming.kind)} disabled={busyId === o.id} className="rounded-lg bg-emerald-600 px-3 py-1 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">Ya</button>
-                <button onClick={() => setConfirming(null)} className="rounded-lg border border-slate-300 bg-white px-3 py-1 font-semibold text-slate-700 hover:border-slate-400">Batal</button>
+                <button onClick={() => act(o, confirming.kind)} disabled={busyId === o.id} className="inline-flex min-h-11 items-center rounded-md bg-[#024524] px-4 py-2 font-extrabold text-white transition hover:bg-[#01351c] active:translate-y-px disabled:cursor-not-allowed disabled:bg-[#ddd6c3] disabled:text-[#43534a]">Ya, lanjutkan</button>
+                <button onClick={() => setConfirming(null)} className="inline-flex min-h-11 items-center rounded-md border border-[#b9ad8f] bg-white px-4 py-2 font-bold text-[#43534a] transition hover:border-[#024524] active:translate-y-px">Tidak jadi</button>
               </div>
             )}
 

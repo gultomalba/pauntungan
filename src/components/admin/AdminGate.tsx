@@ -21,11 +21,12 @@ export default function AdminGate({ children }: { children: React.ReactNode }) {
     })();
   }, [router]);
 
-  if (state === "loading") return <p className="text-slate-500">Memuat...</p>;
+  if (state === "loading") return <p className="border border-[#d8d0bd] bg-[#fffdf6] p-5 text-[#43534a]" role="status">Memeriksa akses admin...</p>;
   if (state === "denied") {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
-        <p className="font-semibold text-slate-800">Halaman ini khusus admin.</p>
+      <div className="border border-[#d8d0bd] bg-[#fffdf6] p-8 text-center shadow-[6px_6px_0_#e7dfca]">
+        <p className="text-lg font-extrabold text-[#14231b]">Halaman ini khusus admin.</p>
+        <p className="mt-2 text-sm leading-6 text-[#526258]">Akun yang sedang masuk tidak punya akses admin.</p>
       </div>
     );
   }
