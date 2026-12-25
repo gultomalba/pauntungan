@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { formatRupiah } from "@/lib/products";
 import { waLink } from "@/lib/company";
 import { fmtDate, fmtDateTime, remainingLabel, type MyAccessStatus } from "@/lib/access";
-import { Check, Copy, Download, ImagePlus, Loader2, MessageCircle, Timer, X } from "lucide-react";
+import { Check, ChevronDown, Copy, Download, ImagePlus, Loader2, MessageCircle, Timer, X } from "lucide-react";
 
 type Order = {
   id: string;
@@ -279,12 +279,22 @@ export default function PaymentView({ orderId }: { orderId: string }) {
   return (
     <div>
     <ol className="mb-6 grid gap-3 text-sm sm:grid-cols-3">
-      {["Pindai QRIS", `Bayar nominal persis ${formatRupiah(total)}`, "Unggah bukti pembayaran"].map((step,i)=>(
-        <li key={step} className="flex min-h-14 items-center gap-3 border border-[#d8d0bd] bg-[#fffdf6] p-3 font-semibold leading-6 text-[#24352b]"><span className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#83cd11] font-mono font-extrabold text-[#14231b]">{i+1}</span>{step}</li>
+      {[
+        { label: "Pindai QRIS", href: "#qris-pembayaran" },
+        { label: `Bayar nominal persis ${formatRupiah(total)}`, href: "#nominal-pembayaran" },
+        { label: "Unggah bukti pembayaran", href: "#unggah-bukti" },
+      ].map((step,i)=>(
+        <li key={step.href} className="border border-[#d8d0bd] bg-[#fffdf6] font-semibold leading-6 text-[#24352b]">
+          <a href={step.href} className="flex min-h-14 items-center gap-3 p-3 transition hover:bg-[#f7f3e8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#024524] active:bg-[#eef5e4]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#83cd11] font-mono font-extrabold text-[#14231b]">{i+1}</span>
+            <span className="flex-1">{step.label}</span>
+            <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-[#024524]" />
+          </a>
+        </li>
       ))}
     </ol>
     <div className="grid gap-8 md:grid-cols-2">
-      <div className="border border-[#d8d0bd] bg-white p-5 text-center shadow-[6px_6px_0_#e7dfca]">
+      <div id="qris-pembayaran" className="scroll-mt-36 border border-[#d8d0bd] bg-white p-5 text-center shadow-[6px_6px_0_#e7dfca] md:scroll-mt-24">
         <div className="relative mx-auto w-full max-w-xs">
           {!qrLoaded && (
             <div className="flex aspect-[3/4] w-full animate-pulse flex-col items-center justify-center gap-2 bg-[#f7f3e8] text-[#526258]">
@@ -306,7 +316,7 @@ export default function PaymentView({ orderId }: { orderId: string }) {
         <h1 className="text-2xl font-extrabold tracking-tight text-[#14231b]">{title}</h1>
         <p className="mt-1 text-sm font-semibold text-[#526258]">{name}</p>
 
-        <div className="mt-4 bg-[#024524] p-5 text-white shadow-[6px_6px_0_#d9e8c7]">
+        <div id="nominal-pembayaran" className="mt-4 scroll-mt-36 bg-[#024524] p-5 text-white shadow-[6px_6px_0_#d9e8c7] md:scroll-mt-24">
           <p className="font-mono text-xs font-bold uppercase tracking-wide text-[#d9e8c7]">Nominal yang harus dibayar</p>
           <div className="flex flex-wrap items-center justify-center gap-3"><p className="text-3xl font-extrabold tabular-nums text-white">{formatRupiah(total)}</p>
           <button type="button" onClick={copyAmount} className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-[#83cd11] px-3 py-2 text-sm font-extrabold text-[#14231b] transition hover:bg-[#96dd2b] active:translate-y-px">{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? "Tersalin" : "Salin nominal"}</button></div>
@@ -343,7 +353,7 @@ export default function PaymentView({ orderId }: { orderId: string }) {
           </div>
         )}
 
-        <div className="mt-5">
+        <div id="unggah-bukti" className="mt-5 scroll-mt-36 md:scroll-mt-24">
           <p className="text-sm font-bold text-[#24352b]">
             {waiting ? "Kirim ulang bukti pembayaran" : "Unggah bukti pembayaran (JPG, PNG, WEBP, maks. 3 MB)"}
           </p>
