@@ -1,18 +1,99 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Header from "@/components/Header";
 import ProductDetail from "@/components/ProductDetail";
 import Footer from "@/components/Footer";
+import { formatRupiah } from "@/lib/products";
+import { getProductDescription } from "@/lib/productDescriptions";
+import {
+  getOpenGroup,
+  getProductBySlug,
+  getRelatedProducts,
+} from "@/lib/productsServer";
+import { absoluteUrl } from "@/lib/site";
 
-async function Detail({ params }: { params: Promise<{ slug: string }> }) {
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  return <ProductDetail slug={slug} />;
+  const product = await getProductBySlug(slug);
+  const canonical = absoluteUrl(`/patungan/${slug}`);
+
+  if (!product) {
+    return {
+      title: "Layanan patungan | pa(un)tungan",
+      description:
+        "Patungan langganan digital per orang. Bayar DP 20% dulu, sisa setelah akun siap, refund penuh bila akun gagal disediakan.",
+      alternates: { canonical },
+      robots: product === null ? { index: false, follow: true } : undefined,
+    };
+  }
+
+  const period = product.period === "tahun" ? "tahun" : "bulan";
+  const price = formatRupiah(product.price_per_seat).replace("Rp ", "Rp");
+  const title = `Patungan ${product.name} ${price}/orang/${period} | pa(un)tungan`;
+  const description = `Kursi patungan ${product.name} ${price} per orang per ${period}. Bayar DP 20% dulu, sisa setelah akun siap. Refund penuh bila akun gagal disediakan.`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      siteName: "pa(un)tungan",
+      locale: "id_ID",
+      type: "website",
+      images: product.logo_url ? [{ url: product.logo_url }] : undefined,
+    },
+    twitter: {
+      card: "summary",
+      title,
+      description,
+      images: product.logo_url ? [product.logo_url] : undefined,
+    },
+  };
 }
 
-export default function ProductPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+async function Detail({ params }: Props) {
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
+
+  if (product === undefined) {
+    // Data server tidak tersedia, komponen client mengambil sendiri.
+    return <ProductDetail key={slug} slug={slug} />;
+  }
+  if (product === null) {
+    return <ProductDetail key={slug} slug={slug} initialProduct={null} />;
+  }
+
+  const [group, related] = await Promise.all([
+    getOpenGroup(product.id),
+    getRelatedProducts(product),
+  ]);
+
+  return (
+    <ProductDetail
+      key={slug}
+      slug={slug}
+      initialProduct={{
+        id: product.id,
+        name: product.name,
+        description:
+          product.description ?? getProductDescription(slug, product.name),
+        price_per_seat: product.price_per_seat,
+        period: product.period,
+        logo_url: product.logo_url,
+        delivery_type: product.delivery_type,
+      }}
+      initialGroup={group}
+      initialRelated={related}
+    />
+  );
+}
+
+export default function ProductPage({ params }: Props) {
   return (
     <div className="min-h-screen bg-[#f7f3e8]">
       <Header />

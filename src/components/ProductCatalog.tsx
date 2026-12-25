@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Search, ChevronLeft, ChevronRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -9,10 +9,20 @@ import ProductLogo from "@/components/ProductLogo";
 
 const PAGE_SIZE = 24;
 
-export default function ProductCatalog({ initialQuery = "" }: { initialQuery?: string }) {
-  const [items, setItems] = useState<Product[]>([]);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
+export default function ProductCatalog({
+  initialQuery = "",
+  initialItems,
+  initialTotal,
+}: {
+  initialQuery?: string;
+  // Halaman pertama katalog dari server, supaya beranda tidak kosong
+  // di HTML awal. undefined berarti client mengambil sendiri.
+  initialItems?: Product[];
+  initialTotal?: number;
+}) {
+  const [items, setItems] = useState<Product[]>(initialItems ?? []);
+  const [total, setTotal] = useState(initialTotal ?? 0);
+  const [loading, setLoading] = useState(initialItems === undefined);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState(initialQuery);
   const [search, setSearch] = useState(initialQuery.trim());
@@ -35,7 +45,22 @@ export default function ProductCatalog({ initialQuery = "" }: { initialQuery?: s
     return () => clearTimeout(t);
   }, [query]);
 
+  // Data server sudah halaman pertama untuk pencarian awal, jadi
+  // pengambilan pertama di browser dilewati. Pencarian dan paginasi
+  // berikutnya tetap mengambil data seperti biasa.
+  const skipInitialFetch = useRef(initialItems !== undefined);
+
   useEffect(() => {
+    if (
+      skipInitialFetch.current &&
+      page === 1 &&
+      reloadKey === 0 &&
+      search === initialQuery.trim()
+    ) {
+      skipInitialFetch.current = false;
+      return;
+    }
+    skipInitialFetch.current = false;
     let cancelled = false;
     (async () => {
       setLoading(true);
@@ -61,7 +86,7 @@ export default function ProductCatalog({ initialQuery = "" }: { initialQuery?: s
     return () => {
       cancelled = true;
     };
-  }, [page, search, reloadKey]);
+  }, [page, search, reloadKey, initialQuery]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 

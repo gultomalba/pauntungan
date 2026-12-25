@@ -1,0 +1,225 @@
+import { cacheLife } from "next/cache";
+import { createClient } from "@supabase/supabase-js";
+import type { Product } from "@/lib/products";
+import {
+  pickRelatedProducts,
+  type RelatedPoolItem,
+  type RelatedProduct,
+} from "@/lib/relatedProducts";
+
+// Pengambilan data katalog di server untuk SEO: nama, harga, dan isi
+// halaman produk harus sudah ada di HTML awal tanpa JavaScript.
+// Hanya memakai anon key publik yang sama dengan browser, lewat env
+// yang sudah ada. Bila env kosong (misalnya build lokal), fungsi di
+// sini mengembalikan undefined dan komponen client mengambil data
+// sendiri seperti sebelumnya, jadi build tidak gagal.
+
+export type ServerProduct = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  price_per_seat: number;
+  period: "bulan" | "tahun";
+  badge: string | null;
+  logo_url: string | null;
+  is_popular: boolean;
+  delivery_type: string | null;
+};
+
+export type OpenGroup = { id: string; seats_total: number };
+
+function supabaseServer() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anonKey) return null;
+  return createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+const PRODUCT_COLUMNS =
+  "id, slug, name, description, price_per_seat, period, badge, logo_url, is_popular, delivery_type";
+
+type ProductResult = { ok: boolean; product: ServerProduct | null };
+
+async function fetchProductBySlug(slug: string): Promise<ProductResult> {
+  "use cache";
+  cacheLife("minutes");
+  const supabase = supabaseServer();
+  if (!supabase) return { ok: false, product: null };
+  try {
+    const { data, error } = await supabase
+      .from("products")
+      .select(PRODUCT_COLUMNS)
+      .eq("slug", slug)
+      .eq("is_active", true)
+      .abortSignal(AbortSignal.timeout(8000))
+      .maybeSingle();
+    if (error) return { ok: false, product: null };
+    return { ok: true, product: (data as ServerProduct | null) ?? null };
+  } catch {
+    return { ok: false, product: null };
+  }
+}
+
+// undefined = data server tidak tersedia, biar client yang mengambil.
+// null = produk memang tidak ditemukan atau tidak aktif.
+export async function getProductBySlug(
+  slug: string,
+): Promise<ServerProduct | null | undefined> {
+  if (!supabaseServer()) return undefined;
+  const result = await fetchProductBySlug(slug);
+  return result.ok ? result.product : undefined;
+}
+
+type GroupResult = { ok: boolean; group: OpenGroup | null };
+
+async function fetchOpenGroup(productId: string): Promise<GroupResult> {
+  "use cache";
+  cacheLife("minutes");
+  const supabase = supabaseServer();
+  if (!supabase) return { ok: false, group: null };
+  try {
+    const { data, error } = await supabase
+      .from("groups")
+      .select("id, seats_total")
+      .eq("product_id", productId)
+      .eq("status", "open")
+      .order("created_at")
+      .limit(1)
+      .abortSignal(AbortSignal.timeout(8000))
+      .maybeSingle();
+    if (error) return { ok: false, group: null };
+    return { ok: true, group: (data as OpenGroup | null) ?? null };
+  } catch {
+    return { ok: false, group: null };
+  }
+}
+
+export async function getOpenGroup(
+  productId: string,
+): Promise<OpenGroup | null | undefined> {
+  if (!supabaseServer()) return undefined;
+  const result = await fetchOpenGroup(productId);
+  return result.ok ? result.group : undefined;
+}
+
+type RelatedResult = { ok: boolean; related: RelatedProduct[] };
+
+async function fetchRelatedProducts(
+  product: ServerProduct,
+): Promise<RelatedResult> {
+  "use cache";
+  cacheLife("minutes");
+  const supabase = supabaseServer();
+  if (!supabase) return { ok: false, related: [] };
+  try {
+    const { data, error } = await supabase
+      .from("products")
+      .select(
+        "id, slug, name, description, price_per_seat, period, logo_url, is_popular, delivery_type",
+      )
+      .eq("is_active", true)
+      .neq("slug", product.slug)
+      .order("is_popular", { ascending: false })
+      .limit(200)
+      .abortSignal(AbortSignal.timeout(8000));
+    if (error || !data) return { ok: false, related: [] };
+    return {
+      ok: true,
+      related: pickRelatedProducts(product, data as RelatedPoolItem[]),
+    };
+  } catch {
+    return { ok: false, related: [] };
+  }
+}
+
+export async function getRelatedProducts(
+  product: ServerProduct,
+): Promise<RelatedProduct[] | undefined> {
+  if (!supabaseServer()) return undefined;
+  const result = await fetchRelatedProducts(product);
+  return result.ok ? result.related : undefined;
+}
+
+export type CatalogPage = { items: Product[]; total: number };
+
+type CatalogResult = { ok: boolean; page: CatalogPage };
+
+async function fetchCatalogPage(search: string): Promise<CatalogResult> {
+  "use cache";
+  cacheLife("minutes");
+  const supabase = supabaseServer();
+  if (!supabase) return { ok: false, page: { items: [], total: 0 } };
+  try {
+    let query = supabase
+      .from("products")
+      .select("id, slug, name, price_per_seat, period, badge, logo_url", {
+        count: "exact",
+      })
+      .eq("is_active", true)
+      .order("is_popular", { ascending: false })
+      .order("name")
+      .range(0, 23);
+    if (search)
+      query = query.ilike("name", `%${search.replace(/[%_\\]/g, " ")}%`);
+    const { data, count, error } = await query.abortSignal(
+      AbortSignal.timeout(8000),
+    );
+    if (error) return { ok: false, page: { items: [], total: 0 } };
+    return {
+      ok: true,
+      page: { items: (data ?? []) as Product[], total: count ?? 0 },
+    };
+  } catch {
+    return { ok: false, page: { items: [], total: 0 } };
+  }
+}
+
+export async function getCatalogPage(
+  search: string,
+): Promise<CatalogPage | undefined> {
+  if (!supabaseServer()) return undefined;
+  const result = await fetchCatalogPage(search.trim());
+  return result.ok ? result.page : undefined;
+}
+
+export type SitemapProduct = {
+  slug: string;
+  is_popular: boolean;
+  created_at: string | null;
+};
+
+async function fetchAllActiveProducts(): Promise<SitemapProduct[]> {
+  "use cache";
+  cacheLife("hours");
+  const supabase = supabaseServer();
+  if (!supabase) return [];
+  const products: SitemapProduct[] = [];
+  const pageSize = 1000;
+  try {
+    for (let from = 0; ; from += pageSize) {
+      const { data, error } = await supabase
+        .from("products")
+        .select("slug, is_popular, created_at")
+        .eq("is_active", true)
+        .order("is_popular", { ascending: false })
+        .order("name")
+        .range(from, from + pageSize - 1)
+        .abortSignal(AbortSignal.timeout(15000));
+      if (error || !data) break;
+      products.push(...(data as SitemapProduct[]));
+      if (data.length < pageSize) break;
+    }
+  } catch {
+    // Sitemap tetap terbit dengan halaman statis bila database
+    // sedang tidak terjangkau, bukan gagal total.
+  }
+  return products;
+}
+
+export async function getAllActiveProducts(): Promise<SitemapProduct[]> {
+  if (!supabaseServer()) return [];
+  return fetchAllActiveProducts();
+}

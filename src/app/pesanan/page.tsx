@@ -1,7 +1,10 @@
 import Header from "@/components/Header";
 import OrdersList from "@/components/OrdersList";
 
-export const metadata = { title: "Pesanan Saya | pa(un)tungan" };
+export const metadata = {
+  title: "Pesanan Saya | pa(un)tungan",
+  robots: { index: false, follow: false },
+};
 
 export default function PesananPage() {
   return (

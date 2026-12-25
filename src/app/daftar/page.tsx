@@ -1,7 +1,10 @@
 import Header from "@/components/Header";
 import AuthForm from "@/components/AuthForm";
 
-export const metadata = { title: "Daftar | pa(un)tungan" };
+export const metadata = {
+  title: "Daftar | pa(un)tungan",
+  robots: { index: false, follow: false },
+};
 
 export default function DaftarPage() {
   return (

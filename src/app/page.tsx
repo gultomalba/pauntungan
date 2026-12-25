@@ -7,6 +7,7 @@ import JoinWhatsApp from "@/components/JoinWhatsApp";
 import GroupExplain from "@/components/GroupExplain";
 import Guarantee from "@/components/Guarantee";
 import Footer from "@/components/Footer";
+import { getCatalogPage } from "@/lib/productsServer";
 
 async function CatalogWithQuery({
   searchParams,
@@ -14,7 +15,15 @@ async function CatalogWithQuery({
   searchParams: Promise<{ q?: string | string[] }>;
 }) {
   const { q } = await searchParams;
-  return <ProductCatalog initialQuery={typeof q === "string" ? q : ""} />;
+  const query = typeof q === "string" ? q : "";
+  const catalog = await getCatalogPage(query);
+  return (
+    <ProductCatalog
+      initialQuery={query}
+      initialItems={catalog?.items}
+      initialTotal={catalog?.total}
+    />
+  );
 }
 
 const receiptRows = [

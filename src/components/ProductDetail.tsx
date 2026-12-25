@@ -17,6 +17,11 @@ import {
   Users,
 } from "lucide-react";
 import ProductLogo from "@/components/ProductLogo";
+import {
+  pickRelatedProducts,
+  type RelatedPoolItem,
+  type RelatedProduct,
+} from "@/lib/relatedProducts";
 
 const DELIVERY_LABELS: Record<string, string> = {
   shared_account: "Akun bersama",
@@ -34,31 +39,96 @@ type Detail = {
   logo_url: string | null;
   delivery_type: string | null;
 };
-type Group = { id: string; seats_total: number };
-type Related = {
-  id: string;
-  slug: string;
-  name: string;
-  price_per_seat: number;
-  period: "bulan" | "tahun";
-  logo_url: string | null;
-  is_popular: boolean;
-};
+export type ProductGroup = { id: string; seats_total: number };
 
-export default function ProductDetail({ slug }: { slug: string }) {
+export default function ProductDetail({
+  slug,
+  initialProduct,
+  initialGroup,
+  initialRelated,
+}: {
+  slug: string;
+  // Data awal dari server supaya isi halaman ada di HTML pertama.
+  // undefined berarti server tidak punya data, client mengambil sendiri.
+  initialProduct?: Detail | null;
+  initialGroup?: ProductGroup | null;
+  initialRelated?: RelatedProduct[];
+}) {
   const router = useRouter();
-  const [product, setProduct] = useState<Detail | null>(null);
-  const [group, setGroup] = useState<Group | null>(null);
+  const [product, setProduct] = useState<Detail | null>(
+    initialProduct ?? null,
+  );
+  const [group, setGroup] = useState<ProductGroup | null>(
+    initialGroup ?? null,
+  );
   const [state, setState] = useState<"loading" | "notfound" | "ready">(
-    "loading",
+    initialProduct === undefined
+      ? "loading"
+      : initialProduct
+        ? "ready"
+        : "notfound",
   );
   const [payMode, setPayMode] = useState<"dp" | "full">("dp");
   const [terms, setTerms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [related, setRelated] = useState<Related[]>([]);
+  const [related, setRelated] = useState<RelatedProduct[]>(
+    initialRelated ?? [],
+  );
 
   useEffect(() => {
+    // Data server sudah lengkap, tidak perlu mengambil ulang di browser.
+    if (
+      initialProduct !== undefined &&
+      initialGroup !== undefined &&
+      initialRelated !== undefined
+    )
+      return;
+    // Produk dari server ada, tapi grup atau produk serupa gagal diambil
+    // server. Ambil dua bagian itu saja di browser supaya tombol pesan
+    // tidak mati, tanpa mengubah isi yang sudah tampil.
+    if (initialProduct) {
+      const supabase = createClient();
+      (async () => {
+        if (initialGroup === undefined) {
+          const { data: g } = await supabase
+            .from("groups")
+            .select("id, seats_total")
+            .eq("product_id", initialProduct.id)
+            .eq("status", "open")
+            .order("created_at")
+            .limit(1)
+            .maybeSingle();
+          setGroup(g as ProductGroup | null);
+        }
+        if (initialRelated === undefined) {
+          const { data: pool } = await supabase
+            .from("products")
+            .select(
+              "id, slug, name, description, price_per_seat, period, logo_url, is_popular, delivery_type",
+            )
+            .eq("is_active", true)
+            .neq("slug", slug)
+            .order("is_popular", { ascending: false })
+            .limit(200);
+          if (pool) {
+            setRelated(
+              pickRelatedProducts(
+                {
+                  slug,
+                  name: initialProduct.name,
+                  description: initialProduct.description,
+                  delivery_type: initialProduct.delivery_type,
+                },
+                pool as RelatedPoolItem[],
+              ),
+            );
+          }
+        }
+      })();
+      return;
+    }
+    if (initialProduct === null) return;
     const supabase = createClient();
     (async () => {
       const { data: p } = await supabase
@@ -93,48 +163,20 @@ export default function ProductDetail({ slug }: { slug: string }) {
         .limit(1)
         .maybeSingle();
       setProduct(p as Detail);
-      setGroup(g as Group | null);
+      setGroup(g as ProductGroup | null);
       setState("ready");
 
-      // Produk serupa: utamakan kata kunci/kategori yang sama dan jenis
-      // pengiriman yang sama, sisanya diisi produk populer.
       const { data: pool } = await poolPromise;
       if (pool) {
-        const stop = new Set([
-          "premium", "pro", "plus", "plan", "paket", "akun", "langganan",
-          "untuk", "yang", "dan", "dengan", "versi", "aplikasi", "layanan",
-        ]);
-        const words = (text: string) =>
-          new Set(
-            text
-              .toLowerCase()
-              .replace(/[^a-z0-9\s]/g, " ")
-              .split(/\s+/)
-              .filter((w) => w.length > 2 && !stop.has(w)),
-          );
-        const mine = words(
-          `${p.name} ${p.description ?? getProductDescription(slug, p.name)}`,
+        setRelated(
+          pickRelatedProducts(
+            { slug, name: p.name, description: p.description, delivery_type: p.delivery_type },
+            pool as RelatedPoolItem[],
+          ),
         );
-        const firstWord = p.name.toLowerCase().split(/\s+/)[0];
-        const scored = pool
-          .map((item, index) => {
-            const theirs = words(
-              `${item.name} ${item.description ?? getProductDescription(item.slug, item.name)}`,
-            );
-            let score = 0;
-            for (const w of theirs) if (mine.has(w)) score += 2;
-            if (item.name.toLowerCase().split(/\s+/)[0] === firstWord)
-              score += 5;
-            if (p.delivery_type && item.delivery_type === p.delivery_type)
-              score += 1;
-            if (item.is_popular) score += 1;
-            return { item, score, index };
-          })
-          .sort((a, b) => b.score - a.score || a.index - b.index);
-        setRelated(scored.slice(0, 8).map((s) => s.item as Related));
       }
     })();
-  }, [slug]);
+  }, [slug, initialProduct, initialGroup, initialRelated]);
 
   async function handleOrder() {
     if (!group) return;
