@@ -187,3 +187,5 @@
 .dark [class*="shadow-[7px_7px_0_#d9e8c7]"] { box-shadow: 7px 7px 0 #1e3325 !important; }
 .dark input, .dark select, .dark textarea { color-scheme: dark; }
 .dark ::selection { background: #2a4a33; color: #eef5ec; }
+
+html, body { overflow-x: clip; }

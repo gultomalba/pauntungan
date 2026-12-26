@@ -8,7 +8,7 @@ import { Search, User, Package, LogOut, ShieldCheck, Moon, Sun } from "lucide-re
 import { createClient } from "@/lib/supabase/client";
 
 const itemClass =
-  "flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 px-2 text-[#43534a] transition hover:text-[#024524] active:text-[#024524]";
+  "flex min-h-11 min-w-10 flex-col sm:min-w-11 items-center justify-center gap-0.5 px-2 text-[#43534a] transition hover:text-[#024524] active:text-[#024524]";
 
 export default function Header() {
   const router = useRouter();
@@ -98,10 +98,10 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#d8d0bd] bg-[#fffdf6]">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-1 px-3 sm:gap-4 sm:px-4">
         <Link href="/" className="flex shrink-0 items-center gap-2">
           <Image src="/icon.png" alt="" width={40} height={40} priority className="h-10 w-10" />
-          <span className="text-xl font-extrabold tracking-tight text-[#024524]">
+          <span className="text-base font-extrabold tracking-tight text-[#024524] sm:text-xl">
           pa<span className="text-[#83cd11]">(un)</span>tungan
           </span>
         </Link>
