@@ -101,6 +101,12 @@ export default function Header() {
               <span className="text-[11px]">Admin</span>
             </Link>
           )}
+          {loggedIn && (
+            <Link href="/akun" className={itemClass}>
+              <User size={20} aria-hidden="true" />
+              <span className="text-[11px]">Akun</span>
+            </Link>
+          )}
           <Link href="/pesanan" className={itemClass}>
             <Package size={20} aria-hidden="true" />
             <span className="text-[11px]">Pesanan</span>
