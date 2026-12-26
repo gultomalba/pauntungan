@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 export default function AccountView() {
@@ -126,6 +126,10 @@ export default function AccountView() {
           </button>
         </form>
       </div>
+
+      <button onClick={async () => { await createClient().auth.signOut(); router.push("/"); router.refresh(); }} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-md border border-red-300 bg-white px-5 py-3 font-extrabold text-red-800 transition hover:bg-red-50 active:translate-y-px">
+        <LogOut size={18} aria-hidden="true" /> Keluar
+      </button>
 
       {error && <p className="border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-800" role="alert">{error}</p>}
       {info && <p className="border border-[#9fb09a] bg-[#eef5e4] px-3 py-2 text-sm font-semibold leading-6 text-[#024524]" role="status">{info}</p>}

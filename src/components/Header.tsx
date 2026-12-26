@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, User, Package, LogOut, ShieldCheck, Moon, Sun } from "lucide-react";
+import { Search, User, Package, ShieldCheck, Moon, Sun } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 const itemClass =
@@ -70,11 +70,6 @@ export default function Header() {
     }
   }
 
-  async function logout() {
-    await createClient().auth.signOut();
-    router.push("/");
-    router.refresh();
-  }
 
   const searchForm = (
     <form
@@ -135,12 +130,7 @@ export default function Header() {
               <span className="truncate text-xs font-semibold text-[#43534a]">{identity}</span>
             </span>
           )}
-          {loggedIn ? (
-            <button onClick={logout} className={itemClass}>
-              <LogOut size={20} aria-hidden="true" />
-              <span className="text-[11px]">Keluar</span>
-            </button>
-          ) : (
+          {!loggedIn && (
             <Link href="/masuk" className={itemClass}>
               <User size={20} aria-hidden="true" />
               <span className="text-[11px]">Masuk</span>
