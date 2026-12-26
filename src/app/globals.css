@@ -162,3 +162,28 @@
     }
   }
 }
+/* Mode gelap: petakan palet kertas hangat ke versi gelap.
+   Warna ditulis langsung sebagai kelas arbitrary di komponen,
+   jadi pemetaan dilakukan per warna, bukan per halaman. */
+.dark body { background: #0d1512; color: #e8f0e6; }
+.dark [class*="bg-[#f7f3e8]"] { background-color: #0d1512 !important; }
+.dark [class*="bg-[#fffdf6]"] { background-color: #16211b !important; }
+.dark [class*="bg-white"] { background-color: #1b2921 !important; }
+.dark [class*="bg-[#eef5e4]"] { background-color: #1e3325 !important; }
+.dark [class*="bg-[#d9e8c7]"] { background-color: #2a4a33 !important; }
+.dark [class*="bg-[#e7dfca]"] { background-color: #223028 !important; }
+.dark [class*="bg-[#f1ead9]"] { background-color: #1c2a21 !important; }
+.dark [class*="bg-[#ddd6c3]"] { background-color: #2b3a30 !important; }
+.dark [class*="text-[#14231b]"] { color: #eef5ec !important; }
+.dark [class*="text-[#24352b]"] { color: #dce9da !important; }
+.dark [class*="text-[#43534a]"] { color: #b9cbb8 !important; }
+.dark [class*="text-[#526258]"] { color: #a3b8a4 !important; }
+.dark [class*="text-[#68766d]"], .dark [class*="text-[#7a857d]"] { color: #93a894 !important; }
+.dark [class*="text-[#024524]"] { color: #7fd08f !important; }
+.dark [class*="border-[#d8d0bd]"] { border-color: #2e4034 !important; }
+.dark [class*="border-[#b9ad8f]"] { border-color: #41584a !important; }
+.dark [class*="border-[#9fb09a]"] { border-color: #41584a !important; }
+.dark [class*="border-[#c9c0aa]"], .dark [class*="border-[#cbd5c0]"], .dark [class*="border-[#b9c4b2]"], .dark [class*="border-[#e0d8c4]"] { border-color: #33463a !important; }
+.dark [class*="shadow-[7px_7px_0_#d9e8c7]"] { box-shadow: 7px 7px 0 #1e3325 !important; }
+.dark input, .dark select, .dark textarea { color-scheme: dark; }
+.dark ::selection { background: #2a4a33; color: #eef5ec; }

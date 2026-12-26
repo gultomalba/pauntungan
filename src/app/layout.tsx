@@ -57,6 +57,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${jakartaSans.variable} ${plexMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <Script id="tema-awal" strategy="beforeInteractive">
+          {`try{var t=localStorage.getItem("tema");if(t==="gelap"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`}
+        </Script>
         <JsonLd data={siteGraphSchema()} />
         {children}
         {ga4Id ? (

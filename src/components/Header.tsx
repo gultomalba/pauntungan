@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, User, Package, LogOut, ShieldCheck } from "lucide-react";
+import { Search, User, Package, LogOut, ShieldCheck, Moon, Sun } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 const itemClass =
@@ -16,6 +16,20 @@ export default function Header() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [identity, setIdentity] = useState<string | null>(null);
   const [searchText, setSearchText] = useState("");
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    setDark(document.documentElement.classList.contains("dark"));
+  }, []);
+
+  function toggleTheme() {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    try {
+      localStorage.setItem("tema", next ? "gelap" : "terang");
+    } catch {}
+  }
 
   useEffect(() => {
     const supabase = createClient();
@@ -95,6 +109,10 @@ export default function Header() {
         <div className="hidden flex-1 md:block">{searchForm}</div>
 
         <nav className="ml-auto flex items-center md:ml-0">
+          <button onClick={toggleTheme} aria-label={dark ? "Mode terang" : "Mode gelap"} className={itemClass}>
+            {dark ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
+            <span className="text-[11px]">{dark ? "Terang" : "Gelap"}</span>
+          </button>
           {isAdmin && (
             <Link href="/admin" className={itemClass}>
               <ShieldCheck size={20} aria-hidden="true" />
