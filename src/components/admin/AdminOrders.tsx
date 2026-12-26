@@ -33,6 +33,16 @@ const fmt = (s: string) => new Date(s).toLocaleString("id-ID", { dateStyle: "med
 const due = (o: Row) => (o.stage === "dp" ? o.dp_amount : o.amount - o.dp_amount);
 const stageLabel = (o: Row) =>
   o.stage === "settlement" ? "pelunasan" : o.dp_percent === 100 ? "pembayaran lunas" : `DP ${o.dp_percent}%`;
+const waNumber = (n: string) => n.replace(/\D/g, "").replace(/^0/, "62");
+const waText = (o: Row) => {
+  const name = o.profiles?.full_name?.trim();
+  const product = o.groups?.products?.name ?? "layanan";
+  const base = `Halo${name ? ` ${name}` : ""}, ini admin pa(un)tungan soal pesanan ${product} (#${o.id.slice(0, 8)}).`;
+  if (o.status === "paid") return `${base} Pembayaranmu sudah lunas, aksesmu bisa dibuka di halaman pesanan web pa(un)tungan.`;
+  if (o.status === "dp_paid") return `${base} DP-mu sudah terverifikasi. Sisa pelunasannya ${formatRupiah(o.amount - o.paid_amount)}, nanti admin kabari lagi ya.`;
+  if (o.status === "awaiting_verification") return `${base} Bukti pembayaranmu sedang admin periksa, mohon ditunggu ya.`;
+  return `${base} Pesananmu menunggu pembayaran ${stageLabel(o)} sebesar ${formatRupiah(due(o) + o.unique_code)}. Detailnya ada di halaman pesanan web pa(un)tungan.`;
+};
 
 export default function AdminOrders() {
   const [tab, setTab] = useState("awaiting_verification");
@@ -219,6 +229,16 @@ export default function AdminOrders() {
                 >
                   Tolak bukti
                 </button>
+              )}
+              {o.profiles?.whatsapp && (
+                <a
+                  href={`https://wa.me/${waNumber(o.profiles.whatsapp)}?text=${encodeURIComponent(waText(o))}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center rounded-md border border-[#024524] bg-white px-4 py-2 text-sm font-extrabold text-[#024524] transition hover:bg-[#eef5e4] active:translate-y-px"
+                >
+                  Chat WhatsApp
+                </a>
               )}
               {o.status === "dp_paid" && (
                 <button
