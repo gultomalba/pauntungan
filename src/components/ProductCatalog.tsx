@@ -95,7 +95,10 @@ export default function ProductCatalog({
       <div className="grid gap-6 border-b-2 border-[#14231b] pb-7 lg:grid-cols-[1fr_420px] lg:items-end">
         <div>
           <h2 className="text-3xl font-extrabold tracking-tight text-[#14231b] sm:text-4xl">
-            Pilih layanan yang mau dipatungin
+            Pilih produk di{" "}
+            <span className="font-extrabold tracking-tight text-[#024524]">
+              pa<span className="text-[#83cd11]">(un)</span>tungan
+            </span>
           </h2>
           <p className="mt-2 max-w-2xl leading-7 text-[#43534a]">
             Harga pada setiap kartu adalah harga satu kursi untuk satu orang. Buka layanannya untuk melihat cara akses dan pilihan DP atau lunas.
