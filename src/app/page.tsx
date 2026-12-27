@@ -4,7 +4,6 @@ import ProductCatalog from "@/components/ProductCatalog";
 import HowItWorks from "@/components/HowItWorks";
 import GroupTable from "@/components/GroupTable";
 import JoinWhatsApp from "@/components/JoinWhatsApp";
-import GroupExplain from "@/components/GroupExplain";
 import Guarantee from "@/components/Guarantee";
 import Footer from "@/components/Footer";
 import { getCatalogPage } from "@/lib/productsServer";
@@ -116,7 +115,6 @@ export default function Home({
         <HowItWorks />
         <GroupTable />
         <JoinWhatsApp />
-        <GroupExplain />
         <Guarantee />
       </main>
       <Footer />
