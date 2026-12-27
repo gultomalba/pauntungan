@@ -105,7 +105,7 @@ export default function Home({
               </dl>
 
               <p className="border-t-2 border-dashed border-[#cbd5c0] pt-5 text-sm leading-6 text-[#43534a]">
-                Kamu tidak perlu mencari teman patungan sendiri. Kursi, pembayaran, dan pengiriman akses kami catat dalam satu pesanan.
+                Kenapa cukup DP 20% dulu? Karena banyak penjual akun yang scam, pelanggan sudah bayar malah tidak diurus. Berangkat dari pengalaman kami sendiri, sisa pembayaran baru kamu bayar setelah akun siap.
               </p>
             </aside>
           </div>
