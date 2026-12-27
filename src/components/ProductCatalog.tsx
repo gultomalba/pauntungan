@@ -11,7 +11,7 @@ import {
 } from "@/lib/products";
 import ProductLogo from "@/components/ProductLogo";
 
-const PAGE_SIZE = 24;
+const PAGE_SIZE = 12;
 
 export default function ProductCatalog({
   initialQuery = "",

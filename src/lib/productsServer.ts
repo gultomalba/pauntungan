@@ -178,7 +178,7 @@ async function fetchCatalogPage(search: string): Promise<CatalogResult> {
     const sorted = sortCatalogProducts(all);
     return {
       ok: true,
-      page: { items: sorted.slice(0, 24), total: sorted.length },
+      page: { items: sorted.slice(0, 12), total: sorted.length },
     };
   } catch {
     return { ok: false, page: { items: [], total: 0 } };
