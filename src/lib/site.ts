@@ -1,8 +1,7 @@
 // Alamat resmi situs untuk canonical, Open Graph, sitemap, dan robots.
-// Ganti lewat env NEXT_PUBLIC_SITE_URL saat domain sendiri sudah aktif,
-// misalnya https://pauntungan.id, tanpa mengubah kode.
+// Bisa diganti lewat env NEXT_PUBLIC_SITE_URL tanpa mengubah kode.
 const rawSiteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://pauntungan-cdcb.vercel.app";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.pauntungan.my.id";
 
 export const SITE_URL = rawSiteUrl.replace(/\/+$/, "");
 
