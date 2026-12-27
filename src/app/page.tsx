@@ -73,7 +73,7 @@ export default function Home({
                 </a>
               </div>
               <p className="mt-6 max-w-xl text-sm leading-6 text-[#43534a]">
-                Kalau akun gagal kami sediakan, pembayaranmu dikembalikan penuh.
+                note: akun gagal tersedia, refund penuh untuk kamu!
               </p>
             </div>
 
