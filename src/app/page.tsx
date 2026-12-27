@@ -52,9 +52,6 @@ export default function Home({
                 </span>{" "}
                 sama-sama.
               </h1>
-              <p className="mt-4 max-w-2xl text-base leading-7 text-[#43534a] sm:text-lg">
-                Pilih produk, pesan akun, bayar DP 20% atau bayar lunas. Nikmati akun kamu.
-              </p>
               <div className="mt-6 flex flex-wrap items-center gap-4">
                 <a
                   href="#katalog"
@@ -69,9 +66,6 @@ export default function Home({
                   Baca cara kerjanya
                 </a>
               </div>
-              <p className="mt-4 max-w-xl text-sm leading-6 text-[#43534a]">
-                Note: akun gagal tersedia, refund penuh untuk kamu!
-              </p>
             </div>
 
             <aside
