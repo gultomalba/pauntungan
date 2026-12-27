@@ -164,14 +164,12 @@ export default function ProductCatalog({
         </h2>
 
         <div className="mx-auto mt-6 w-full max-w-[420px]">
-          <label htmlFor="cari-katalog" className="block text-center text-sm font-bold text-[#14231b]">
-            Cari nama layanan
-          </label>
-          <div className="mt-2 flex items-center gap-2 rounded-md border border-[#9fb09a] bg-white px-3 focus-within:border-[#024524]">
+          <div className="flex items-center gap-2 rounded-md border border-[#9fb09a] bg-white px-3 focus-within:border-[#024524]">
             <Search size={18} aria-hidden="true" className="shrink-0 text-[#526258]" />
             <input
               id="cari-katalog"
               type="search"
+              aria-label="Cari nama layanan"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Netflix, Spotify, ChatGPT"
