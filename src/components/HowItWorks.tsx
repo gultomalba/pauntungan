@@ -20,29 +20,28 @@ const steps = [
 export default function HowItWorks() {
   return (
     <section id="cara-kerja" className="scroll-mt-28 border-y border-[#d8d0bd] bg-[#fffdf6] py-14 sm:py-16">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 lg:grid-cols-[0.8fr_1.2fr]">
-        <div>
-          <h2 className="text-3xl font-extrabold tracking-tight text-[#14231b]">
-            Gini cara pesannya
-          </h2>
-          <p className="mt-3 max-w-md leading-7 text-[#43534a]">
-            Kamu pesan produknya, bayar pesanan produk kamu, kami carikan teman patungan dan akunnya.
-          </p>
-        </div>
+      <div className="mx-auto max-w-6xl px-4">
+        <h2 className="text-center text-3xl font-extrabold tracking-tight text-[#14231b] sm:text-4xl">
+          Cara pesan di{" "}
+          <span className="font-extrabold tracking-tight text-[#024524]">
+            pa<span className="text-[#83cd11]">(un)</span>tungan
+          </span>
+        </h2>
+        <p className="mx-auto mt-6 w-full max-w-[420px] rounded-md border border-[#9fb09a] bg-white px-4 py-3 text-center text-sm leading-6 text-[#14231b]">
+          Kamu pesan produknya, bayar pesanan produk kamu, kami carikan teman patungan dan akunnya.
+        </p>
 
-        <ol className="border-t-2 border-[#14231b]">
+        <ol className="mt-8 grid grid-cols-2 gap-3 sm:gap-4">
           {steps.map((step, index) => (
             <li
               key={step.title}
-              className="grid grid-cols-[3rem_1fr] gap-4 border-b border-dashed border-[#b9c4b2] py-6 sm:grid-cols-[4rem_1fr]"
+              className="border border-[#d8d0bd] bg-white p-4 sm:p-6"
             >
               <span className="font-mono text-lg font-semibold text-[#024524]">
                 {String(index + 1).padStart(2, "0")}
               </span>
-              <div>
-                <h3 className="text-lg font-extrabold text-[#14231b]">{step.title}</h3>
-                <p className="mt-1 max-w-2xl leading-7 text-[#43534a]">{step.desc}</p>
-              </div>
+              <h3 className="mt-2 text-base font-extrabold text-[#14231b] sm:text-lg">{step.title}</h3>
+              <p className="mt-1 text-sm leading-6 text-[#43534a] sm:leading-7">{step.desc}</p>
             </li>
           ))}
         </ol>
