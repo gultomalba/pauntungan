@@ -62,7 +62,7 @@ function GroupPanel({ group, index }: { group: Group; index: number }) {
   const totalPrice = list.reduce((s, r) => s + r.price, 0);
   const totalPaid = list.reduce((s, r) => s + Math.round((r.price * r.dp_percent) / 100), 0);
   return (
-    <article className="w-[min(560px,86vw)] flex-none snap-start">
+    <article className="w-[min(560px,86vw)] flex-none snap-start border-l-2 border-dashed border-[#9fb09a] pl-5 first:border-l-0 first:pl-0">
       <p className="mb-3 border-b-2 border-[#14231b] pb-3 text-center text-lg font-extrabold tracking-tight text-[#024524]">
         {displayName(group.name, index)}
       </p>
@@ -72,7 +72,7 @@ function GroupPanel({ group, index }: { group: Group; index: number }) {
         </p>
       ) : (
         <>
-          <div className="max-h-[420px] overflow-auto rounded-md border border-[#9fb09a] bg-white">
+          <div className="max-h-[420px] overflow-auto rounded-t-md border border-b-0 border-[#9fb09a] bg-white">
             <table className="w-full min-w-[520px] border-collapse text-[15px] text-[#14231b]">
               <thead className="sticky top-0 z-10">
                 <tr className="bg-[#024524] text-left text-sm font-extrabold tracking-tight text-white">
@@ -102,18 +102,18 @@ function GroupPanel({ group, index }: { group: Group; index: number }) {
               </tbody>
             </table>
           </div>
-          <dl className="mt-3 space-y-2 rounded-md border border-[#9fb09a] bg-[#eef5e4] px-3 py-3 text-sm font-bold text-[#024524]">
-            <div className="flex items-baseline justify-between gap-3">
+          <dl className="space-y-2 rounded-b-md border border-[#9fb09a] bg-[#eef5e4] px-3 py-3 text-[clamp(10px,3vw,14px)] font-bold text-[#024524]">
+            <div className="flex items-baseline justify-between gap-2 whitespace-nowrap">
               <dt>Total harga produk ({list.length} pesanan)</dt>
-              <dd className="font-mono font-extrabold">{formatRupiah(totalPrice)}</dd>
+              <dd className="whitespace-nowrap font-mono font-extrabold">{formatRupiah(totalPrice)}</dd>
             </div>
-            <div className="flex items-baseline justify-between gap-3">
+            <div className="flex items-baseline justify-between gap-2 whitespace-nowrap">
               <dt>Total DP dan pembayaran masuk</dt>
-              <dd className="font-mono font-extrabold">{formatRupiah(totalPaid)}</dd>
+              <dd className="whitespace-nowrap font-mono font-extrabold">{formatRupiah(totalPaid)}</dd>
             </div>
-            <div className="flex items-baseline justify-between gap-3">
+            <div className="flex items-baseline justify-between gap-2 whitespace-nowrap">
               <dt>Estimasi tanggal habis pemakaian</dt>
-              <dd className="font-mono font-extrabold">
+              <dd className="whitespace-nowrap font-mono font-extrabold">
                 {group.est_end_date
                   ? new Date(group.est_end_date + "T00:00:00").toLocaleDateString("id-ID", {
                       day: "numeric",
