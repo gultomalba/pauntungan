@@ -1,19 +1,19 @@
 const steps = [
   {
-    title: "Pilih layanan dan kursimu",
-    desc: "Harga di katalog sudah dibagi per orang. Kamu tidak perlu mengumpulkan teman sendiri.",
+    title: "Pilih produk yang kamu mau",
+    desc: "Klik produk di katalog. Harga yang tampil adalah harga untuk 1 orang.",
   },
   {
-    title: "Bayar DP 20% atau lunas",
-    desc: "Bayar lewat QRIS, lalu unggah buktinya. Admin memeriksa pembayaranmu secara manual.",
+    title: "Bayar DP 20% atau lunasi langsung",
+    desc: "Bayar pakai QRIS, unggah bukti pembayaran, nanti akan admin verifikasi.",
   },
   {
     title: "Kami siapkan akunnya",
-    desc: "Kalau kamu memilih DP, sisa 80% dibayar setelah akun siap dan sebelum akses dibuka.",
+    desc: "Bayar DP? Kami kabari saat akun siap, kamu lunasi, akses kami kirim. Bayar lunas? Tinggal tunggu kursinya penuh, akses kami kirim begitu siap.",
   },
   {
-    title: "Akses masuk ke pesananmu",
-    desc: "Setelah lunas, akses dikirim lewat halaman pesanan. Perpanjangan ditagihkan menjelang masa pakai habis.",
+    title: "Terima aksesnya, langsung pakai",
+    desc: "Setelah siap, akses akun kami berikan melalui email, WhatsApp, dan muncul di halaman Pesanan di akun pa(un)tungan kamu.",
   },
 ];
 
@@ -23,10 +23,10 @@ export default function HowItWorks() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 lg:grid-cols-[0.8fr_1.2fr]">
         <div>
           <h2 className="text-3xl font-extrabold tracking-tight text-[#14231b]">
-            Dari pesan sampai akses aktif
+            Gini cara pesannya
           </h2>
           <p className="mt-3 max-w-md leading-7 text-[#43534a]">
-            Empat langkah ini selalu urut. Kamu bisa berhenti di DP dulu, lalu melunasi setelah akun benar-benar siap.
+            Kamu pesan produknya, bayar pesanan produk kamu, kami carikan teman patungan dan akunnya.
           </p>
         </div>
 
