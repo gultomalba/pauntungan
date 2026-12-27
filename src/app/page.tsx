@@ -49,7 +49,11 @@ export default function Home({
                 Patungan langganan digital
               </p>
               <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
-                Langganannya bareng-bareng. Bayarnya cukup bagianmu.
+                Langganan Bersama,{" "}
+                <span className="font-extrabold tracking-tight text-[#024524]">
+                  <span className="text-[#83cd11]">(un)</span>tung
+                </span>{" "}
+                sama-sama.
               </h1>
               <p className="mt-5 max-w-2xl text-base leading-7 text-[#43534a] sm:text-lg">
                 Pilih layanan dari katalog, pesan satu kursi, lalu bayar DP 20% atau langsung lunas lewat QRIS. Kami siapkan akunnya dan mengirim akses setelah pembayaranmu terverifikasi.
