@@ -47,7 +47,7 @@ function simulationGroups(): Group[] {
     }
   }
   const est = new Date(Date.now() + 31 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-  return [1, 2, 3].map((n) => ({
+  return [1, 2, 3, 4, 5, 6].map((n) => ({
     id: `simulasi-${n}`,
     name: `Grup Patungan ${n}`,
     est_end_date: est,
@@ -208,7 +208,7 @@ export default function GroupTable() {
         </h2>
         {simulation && (
           <p className="mx-auto mt-4 w-fit max-w-full rounded-md border border-[#9fb09a] bg-[#fffdf6] px-3 py-2 text-center text-sm font-semibold text-[#43534a]">
-            Mode simulasi: 3 tabel contoh, masing-masing 120 pelanggan dari spreadsheet simulasi. Bukan pesanan asli.
+            Mode simulasi: 6 tabel contoh, masing-masing 120 pelanggan dari spreadsheet simulasi. Bukan pesanan asli.
           </p>
         )}
       </div>
