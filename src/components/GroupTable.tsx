@@ -19,17 +19,35 @@ export default function GroupTable() {
   const [pageState, setPageState] = useState<{ batchId: string; page: number } | null>(null);
   const [error, setError] = useState(false);
 
-  // daftar grup yang terbuka, yang terbaru di depan
+  // daftar grup yang terbuka dan sudah ada isinya, yang terbaru di
+  // depan. Grup kosong tidak ditampilkan.
   useEffect(() => {
-    createClient()
-      .from("group_batches")
-      .select("id, name, est_end_date")
-      .eq("status", "open")
-      .order("created_at", { ascending: false })
-      .then(({ data, error }) => {
-        if (error) setError(true);
-        else setBatches((data ?? []) as Batch[]);
-      });
+    (async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("group_batches")
+        .select("id, name, est_end_date")
+        .eq("status", "open")
+        .order("created_at", { ascending: false });
+      if (error) {
+        setError(true);
+        return;
+      }
+      const open = (data ?? []) as Batch[];
+      const counts = await Promise.all(
+        open.map((batch) =>
+          supabase
+            .from("group_rows")
+            .select("batch_id", { count: "exact", head: true })
+            .eq("batch_id", batch.id),
+        ),
+      );
+      if (counts.some((c) => c.error)) {
+        setError(true);
+        return;
+      }
+      setBatches(open.filter((_, i) => (counts[i].count ?? 0) > 0));
+    })();
   }, []);
 
   const batch = batches?.[idx];
