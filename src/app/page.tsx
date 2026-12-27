@@ -27,10 +27,10 @@ async function CatalogWithQuery({
 }
 
 const receiptRows = [
-  ["Harga produk di katalog", "per orang"],
-  ["Bayar di awal", "DP 20%"],
-  ["Sisa pembayaran", "80% saat akun siap"],
-  ["Pembayaran", "QRIS"],
+  ["Pilih produk", "di katalog"],
+  ["Pesan akun", "harga per orang"],
+  ["Bayar", "DP 20% atau lunas"],
+  ["Nikmati akun kamu", "setelah akses siap"],
 ];
 
 export default function Home({
@@ -102,7 +102,7 @@ export default function Home({
               </dl>
 
               <p className="border-t-2 border-dashed border-[#cbd5c0] pt-4 text-sm leading-6 text-[#43534a]">
-                Kenapa cukup DP 20% dulu? Karena banyak penjual akun yang scam, pelanggan sudah bayar malah tidak diurus. Berangkat dari pengalaman kami sendiri, sisa pembayaran baru kamu bayar setelah akun siap.
+                Kenapa DP 20%? Karena banyak orang kena scam, sudah lunas malah ga dapat akun. Dari rasa sakit itu, kami hadir! Bisa DP dulu, bayar penuh jika akun sudah siap. Akun gagal tersedia, refund penuh untuk kamu!
               </p>
             </aside>
           </div>
