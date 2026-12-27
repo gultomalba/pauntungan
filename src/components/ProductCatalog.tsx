@@ -213,7 +213,7 @@ export default function ProductCatalog({
 
       {!error && (
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#d8d0bd] pt-5 text-sm">
-          <p className="font-mono text-[#526258]">{total} layanan tersedia</p>
+          <p className="font-mono text-[#526258]">Tersedia {total} produk</p>
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
