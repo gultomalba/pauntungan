@@ -78,16 +78,16 @@ export default function Home({
             </div>
 
             <aside
-              aria-label="Ringkasan pembayaran patungan"
+              aria-label="Cara kerja pa(un)tungan"
               className="relative mx-auto w-full max-w-md rotate-1 bg-white px-6 py-7 shadow-[8px_8px_0_#d9e8c7] sm:px-8"
             >
               <div className="flex items-start justify-between gap-4 border-b-2 border-dashed border-[#cbd5c0] pb-5">
                 <div>
-                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#526258]">
-                    Catatan patungan
-                  </p>
-                  <p className="mt-1 text-xl font-extrabold text-[#024524]">
-                    Satu kursi untukmu
+                  <p className="text-xl font-extrabold text-[#024524]">
+                    Cara Kerja{" "}
+                    <span className="tracking-tight">
+                      Pa<span className="text-[#83cd11]">(un)</span>tungan
+                    </span>
                   </p>
                 </div>
                 <span className="bg-[#83cd11] px-2 py-1 font-mono text-xs font-bold text-[#14231b]">
