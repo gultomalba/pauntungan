@@ -156,15 +156,15 @@ export default function ProductCatalog({
   return (
     <section id="katalog" className="mx-auto max-w-6xl scroll-mt-28 px-4 py-14 sm:py-16">
       <div className="border-b-2 border-[#14231b] pb-7">
-        <h2 className="text-3xl font-extrabold tracking-tight text-[#14231b] sm:text-4xl">
+        <h2 className="text-center text-3xl font-extrabold tracking-tight text-[#14231b] sm:text-4xl">
           Pilih produk di{" "}
           <span className="font-extrabold tracking-tight text-[#024524]">
             pa<span className="text-[#83cd11]">(un)</span>tungan
           </span>
         </h2>
 
-        <div className="mt-6 w-full max-w-[420px]">
-          <label htmlFor="cari-katalog" className="text-sm font-bold text-[#14231b]">
+        <div className="mx-auto mt-6 w-full max-w-[420px]">
+          <label htmlFor="cari-katalog" className="block text-center text-sm font-bold text-[#14231b]">
             Cari nama layanan
           </label>
           <div className="mt-2 flex items-center gap-2 rounded-md border border-[#9fb09a] bg-white px-3 focus-within:border-[#024524]">
