@@ -212,9 +212,11 @@ export default function ProductCatalog({
       )}
 
       {!error && (
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#d8d0bd] pt-5 text-sm">
-          <p className="font-mono text-[#526258]">Tersedia {total} produk</p>
-          <div className="flex items-center gap-2 sm:gap-3">
+        <div className="mt-10 grid items-center justify-items-center gap-4 border-t border-[#d8d0bd] pt-5 text-sm lg:grid-cols-[1fr_auto_1fr]">
+          <p className="font-mono text-[#526258] lg:justify-self-start">
+            Tersedia {total} produk
+          </p>
+          <div className="flex items-center justify-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => goToPage(page - 1)}
@@ -264,6 +266,9 @@ export default function ProductCatalog({
               <ChevronRight size={18} aria-hidden="true" />
             </button>
           </div>
+          <p className="max-w-[240px] text-center leading-6 text-[#526258] lg:justify-self-end lg:text-right">
+            Ketik nomor halaman, lalu klik Pindah.
+          </p>
         </div>
       )}
     </section>
