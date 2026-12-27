@@ -100,9 +100,6 @@ export default function ProductCatalog({
               pa<span className="text-[#83cd11]">(un)</span>tungan
             </span>
           </h2>
-          <p className="mt-2 max-w-2xl leading-7 text-[#43534a]">
-            Harga pada setiap kartu adalah harga satu kursi untuk satu orang. Buka layanannya untuk melihat cara akses dan pilihan DP atau lunas.
-          </p>
         </div>
 
         <div>
