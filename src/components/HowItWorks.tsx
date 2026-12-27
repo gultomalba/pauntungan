@@ -27,8 +27,8 @@ export default function HowItWorks() {
             pa<span className="text-[#83cd11]">(un)</span>tungan
           </span>
         </h2>
-        <p className="mx-auto mt-6 w-full max-w-[420px] rounded-md border border-[#9fb09a] bg-white px-4 py-3 text-center text-sm leading-6 text-[#14231b]">
-          Kamu pesan produknya, bayar pesanan produk kamu, kami carikan teman patungan dan akunnya.
+        <p className="mx-auto mt-6 w-fit max-w-full whitespace-nowrap rounded-md border border-[#9fb09a] bg-white px-3 py-3 text-center text-[clamp(9px,2.7vw,14px)] leading-6 text-[#14231b] sm:px-4">
+          Pesan produknya, bayar pesanan mu, kami temukan teman patungannya.
         </p>
 
         <ol className="mt-8 grid grid-cols-2 gap-3 sm:gap-4">
