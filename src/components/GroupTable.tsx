@@ -90,11 +90,13 @@ export default function GroupTable() {
 
   return (
     <section id="grup-tersedia" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-14 sm:pt-16">
-      <div className="max-w-3xl">
-        <h2 className="text-3xl font-extrabold tracking-tight text-[#14231b]">Grup yang sedang berjalan</h2>
-        <p className="mt-2 leading-7 text-[#43534a]">
-          Ini catatan pembayaran yang sudah diverifikasi admin. Nama pelanggan ditampilkan sesuai data grup.
-        </p>
+      <div>
+        <h2 className="text-center text-3xl font-extrabold tracking-tight text-[#14231b] sm:text-4xl">
+          Daftar Pesanan{" "}
+          <span className="font-extrabold tracking-tight text-[#024524]">
+            Pa<span className="text-[#83cd11]">(un)</span>tungan
+          </span>
+        </h2>
       </div>
 
       {error ? (
