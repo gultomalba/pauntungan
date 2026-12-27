@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
-import type { Product } from "@/lib/products";
+import { sortCatalogProducts, type Product } from "@/lib/products";
 import {
   pickRelatedProducts,
   type RelatedPoolItem,
@@ -154,24 +154,31 @@ async function fetchCatalogPage(search: string): Promise<CatalogResult> {
   const supabase = supabaseServer();
   if (!supabase) return { ok: false, page: { items: [], total: 0 } };
   try {
-    let query = supabase
-      .from("products")
-      .select("id, slug, name, price_per_seat, period, badge, logo_url", {
-        count: "exact",
-      })
-      .eq("is_active", true)
-      .order("is_popular", { ascending: false })
-      .order("name")
-      .range(0, 23);
-    if (search)
-      query = query.ilike("name", `%${search.replace(/[%_\\]/g, " ")}%`);
-    const { data, count, error } = await query.abortSignal(
-      AbortSignal.timeout(8000),
-    );
-    if (error) return { ok: false, page: { items: [], total: 0 } };
+    // Urutan katalog ditentukan di kode (Populer, berlogo, lalu termurah),
+    // jadi semua produk aktif diambil dulu baru halaman pertama dipotong.
+    const all: Product[] = [];
+    for (let from = 0; ; from += 1000) {
+      let query = supabase
+        .from("products")
+        .select(
+          "id, slug, name, price_per_seat, period, badge, logo_url, is_popular",
+        )
+        .eq("is_active", true)
+        .order("name")
+        .range(from, from + 999);
+      if (search)
+        query = query.ilike("name", `%${search.replace(/[%_\\]/g, " ")}%`);
+      const { data, error } = await query.abortSignal(
+        AbortSignal.timeout(8000),
+      );
+      if (error) return { ok: false, page: { items: [], total: 0 } };
+      all.push(...((data ?? []) as Product[]));
+      if (!data || data.length < 1000) break;
+    }
+    const sorted = sortCatalogProducts(all);
     return {
       ok: true,
-      page: { items: (data ?? []) as Product[], total: count ?? 0 },
+      page: { items: sorted.slice(0, 24), total: sorted.length },
     };
   } catch {
     return { ok: false, page: { items: [], total: 0 } };

@@ -4,7 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Search, ChevronLeft, ChevronRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { formatRupiah, type Product } from "@/lib/products";
+import {
+  formatRupiah,
+  sortCatalogProducts,
+  type Product,
+} from "@/lib/products";
 import ProductLogo from "@/components/ProductLogo";
 
 const PAGE_SIZE = 24;
@@ -58,6 +62,10 @@ export default function ProductCatalog({
   // pengambilan pertama di browser dilewati. Pencarian dan paginasi
   // berikutnya tetap mengambil data seperti biasa.
   const skipInitialFetch = useRef(initialItems !== undefined);
+  // Hasil urutan katalog per kata kunci disimpan supaya pindah halaman
+  // tidak mengambil ulang semua produk.
+  const catalogCache = useRef(new Map<string, Product[]>());
+  const lastReloadKey = useRef(reloadKey);
 
   useEffect(() => {
     if (
@@ -70,26 +78,53 @@ export default function ProductCatalog({
       return;
     }
     skipInitialFetch.current = false;
+    if (lastReloadKey.current !== reloadKey) {
+      lastReloadKey.current = reloadKey;
+      catalogCache.current.clear();
+    }
     let cancelled = false;
     (async () => {
+      const cached = catalogCache.current.get(search);
+      if (cached) {
+        const from = (page - 1) * PAGE_SIZE;
+        setItems(cached.slice(from, from + PAGE_SIZE));
+        setTotal(cached.length);
+        setError(null);
+        setLoading(false);
+        return;
+      }
       setLoading(true);
       setError(null);
-      const from = (page - 1) * PAGE_SIZE;
-      let q = createClient()
-        .from("products")
-        .select("id, slug, name, price_per_seat, period, badge, logo_url", { count: "exact" })
-        .eq("is_active", true)
-        .order("is_popular", { ascending: false })
-        .order("name")
-        .range(from, from + PAGE_SIZE - 1);
-      if (search) q = q.ilike("name", `%${search.replace(/[%_\\]/g, " ")}%`);
-      const { data, count, error } = await q;
-      if (cancelled) return;
-      if (error) setError("Daftar layanan belum bisa dimuat.");
-      else {
-        setItems((data ?? []) as Product[]);
-        setTotal(count ?? 0);
+      // Urutan katalog ditentukan di kode (Populer, berlogo, lalu
+      // termurah), jadi semua produk yang cocok diambil dulu, diurutkan,
+      // baru dipotong per halaman.
+      const all: Product[] = [];
+      for (let from = 0; ; from += 1000) {
+        let q = createClient()
+          .from("products")
+          .select(
+            "id, slug, name, price_per_seat, period, badge, logo_url, is_popular",
+          )
+          .eq("is_active", true)
+          .order("name")
+          .range(from, from + 999);
+        if (search)
+          q = q.ilike("name", `%${search.replace(/[%_\\]/g, " ")}%`);
+        const { data, error } = await q;
+        if (cancelled) return;
+        if (error) {
+          setError("Daftar layanan belum bisa dimuat.");
+          setLoading(false);
+          return;
+        }
+        all.push(...((data ?? []) as Product[]));
+        if (!data || data.length < 1000) break;
       }
+      const sorted = sortCatalogProducts(all);
+      catalogCache.current.set(search, sorted);
+      const from = (page - 1) * PAGE_SIZE;
+      setItems(sorted.slice(from, from + PAGE_SIZE));
+      setTotal(sorted.length);
       setLoading(false);
     })();
     return () => {
@@ -266,7 +301,7 @@ export default function ProductCatalog({
               <ChevronRight size={18} aria-hidden="true" />
             </button>
           </div>
-          <p className="max-w-[240px] text-center leading-6 text-[#526258] lg:justify-self-end lg:text-right">
+          <p className="whitespace-nowrap text-center leading-6 text-[#526258] lg:justify-self-end lg:text-right">
             Ketik nomor halaman, lalu klik Pindah.
           </p>
         </div>
