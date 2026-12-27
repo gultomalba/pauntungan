@@ -117,42 +117,6 @@ export default function GroupTable() {
         </p>
       ) : (
         <div className="mt-8">
-          {n > 1 && (
-            <div className="mb-5 flex flex-wrap items-center gap-3 text-sm">
-              <button
-                onClick={() => setIdx(idx - 1)}
-                disabled={idx === 0}
-                aria-label="Grup sebelumnya"
-                className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#9fb09a] bg-white transition hover:border-[#024524] disabled:opacity-40"
-              >
-                <ChevronLeft size={18} aria-hidden="true" />
-              </button>
-              <span className="font-mono text-[#43534a]">
-                Grup {idx + 1} dari {n}
-              </span>
-              <button
-                onClick={() => setIdx(idx + 1)}
-                disabled={idx === n - 1}
-                aria-label="Grup berikutnya"
-                className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#9fb09a] bg-white transition hover:border-[#024524] disabled:opacity-40"
-              >
-                <ChevronRight size={18} aria-hidden="true" />
-              </button>
-              <select
-                value={idx}
-                onChange={(e) => setIdx(Number(e.target.value))}
-                aria-label="Pilih grup"
-                className="min-h-11 rounded-md border border-[#9fb09a] bg-white px-3 py-2 text-[#14231b]"
-              >
-                {batches.map((b, i) => (
-                  <option key={b.id} value={i}>
-                    {displayName(b.name, i)}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
           <p className="mb-3 border-b-2 border-[#14231b] pb-3 text-lg font-extrabold text-[#024524]">{batch ? displayName(batch.name, idx) : ""}</p>
 
           {rows === null ? (
@@ -236,6 +200,42 @@ export default function GroupTable() {
                 </div>
               )}
             </>
+          )}
+
+          {n > 1 && (
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-sm">
+              <button
+                onClick={() => setIdx(idx - 1)}
+                disabled={idx === 0}
+                aria-label="Grup sebelumnya"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#9fb09a] bg-white transition hover:border-[#024524] disabled:opacity-40"
+              >
+                <ChevronLeft size={18} aria-hidden="true" />
+              </button>
+              <span className="font-mono text-[#43534a]">
+                Grup {idx + 1} dari {n}
+              </span>
+              <button
+                onClick={() => setIdx(idx + 1)}
+                disabled={idx === n - 1}
+                aria-label="Grup berikutnya"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#9fb09a] bg-white transition hover:border-[#024524] disabled:opacity-40"
+              >
+                <ChevronRight size={18} aria-hidden="true" />
+              </button>
+              <select
+                value={idx}
+                onChange={(e) => setIdx(Number(e.target.value))}
+                aria-label="Pilih grup"
+                className="min-h-11 rounded-md border border-[#9fb09a] bg-white px-3 py-2 text-[#14231b]"
+              >
+                {batches.map((b, i) => (
+                  <option key={b.id} value={i}>
+                    {displayName(b.name, i)}
+                  </option>
+                ))}
+              </select>
+            </div>
           )}
         </div>
       )}
