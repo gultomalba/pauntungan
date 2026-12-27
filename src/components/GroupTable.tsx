@@ -10,6 +10,12 @@ type Batch = { id: string; name: string; est_end_date: string | null };
 
 const PAGE = 20;
 
+// Nama grup ditampilkan urut dari 1 sesuai urutan tampilnya, jadi
+// grup kosong yang disembunyikan tidak membuat nomornya melompat.
+function displayName(name: string, index: number) {
+  return /^Grup Patungan \d+$/.test(name) ? `Grup Patungan ${index + 1}` : name;
+}
+
 export default function GroupTable() {
   const [batches, setBatches] = useState<Batch[] | undefined>(undefined);
   const [idx, setIdx] = useState(0);
@@ -140,14 +146,14 @@ export default function GroupTable() {
               >
                 {batches.map((b, i) => (
                   <option key={b.id} value={i}>
-                    {b.name}
+                    {displayName(b.name, i)}
                   </option>
                 ))}
               </select>
             </div>
           )}
 
-          <p className="mb-3 border-b-2 border-[#14231b] pb-3 text-lg font-extrabold text-[#024524]">{batch?.name}</p>
+          <p className="mb-3 border-b-2 border-[#14231b] pb-3 text-lg font-extrabold text-[#024524]">{batch ? displayName(batch.name, idx) : ""}</p>
 
           {rows === null ? (
             <p className="text-[#43534a]" role="status">Memuat pembayaran grup...</p>
