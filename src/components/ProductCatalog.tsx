@@ -27,7 +27,16 @@ export default function ProductCatalog({
   const [query, setQuery] = useState(initialQuery);
   const [search, setSearch] = useState(initialQuery.trim());
   const [page, setPage] = useState(1);
+  const [pageInput, setPageInput] = useState("1");
   const [reloadKey, setReloadKey] = useState(0);
+
+  // kotak nomor halaman mengikuti halaman aktif, termasuk saat
+  // pencarian mengembalikan katalog ke halaman pertama
+  const [prevPage, setPrevPage] = useState(page);
+  if (prevPage !== page) {
+    setPrevPage(page);
+    setPageInput(String(page));
+  }
 
   // kata kunci dari pencarian header (?q=...) menggantikan isi kotak cari katalog
   const [prevInitialQuery, setPrevInitialQuery] = useState(initialQuery);
@@ -89,6 +98,25 @@ export default function ProductCatalog({
   }, [page, search, reloadKey, initialQuery]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  function goToPage(target: number) {
+    const next = Math.min(Math.max(1, target), totalPages);
+    setPage(next);
+    setPageInput(String(next));
+    document
+      .getElementById("katalog")
+      ?.scrollIntoView({ behavior: "smooth" });
+  }
+
+  function submitPageInput(e: React.FormEvent) {
+    e.preventDefault();
+    const target = Number.parseInt(pageInput, 10);
+    if (Number.isNaN(target)) {
+      setPageInput(String(page));
+      return;
+    }
+    goToPage(target);
+  }
 
   return (
     <section id="katalog" className="mx-auto max-w-6xl scroll-mt-28 px-4 py-14 sm:py-16">
@@ -188,22 +216,49 @@ export default function ProductCatalog({
       {!error && (
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#d8d0bd] pt-5 text-sm">
           <p className="font-mono text-[#526258]">{total} layanan tersedia</p>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
-              onClick={() => setPage(page - 1)}
+              onClick={() => goToPage(page - 1)}
               disabled={page === 1 || loading}
               aria-label="Halaman sebelumnya"
               className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#9fb09a] bg-white text-[#14231b] transition hover:border-[#024524] disabled:opacity-40"
             >
               <ChevronLeft size={18} aria-hidden="true" />
             </button>
-            <span className="font-mono text-[#43534a]">
-              {page} / {totalPages}
-            </span>
+            <form
+              onSubmit={submitPageInput}
+              className="flex items-center gap-2"
+            >
+              <label htmlFor="halaman-katalog" className="sr-only">
+                Pilih halaman katalog
+              </label>
+              <input
+                id="halaman-katalog"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                value={pageInput}
+                onChange={(e) =>
+                  setPageInput(e.target.value.replace(/[^0-9]/g, ""))
+                }
+                onFocus={(e) => e.target.select()}
+                disabled={loading}
+                aria-label={`Halaman katalog, dari 1 sampai ${totalPages}`}
+                className="min-h-11 w-16 rounded-md border border-[#9fb09a] bg-white px-2 text-center font-mono text-[#14231b] outline-none transition focus:border-[#024524] disabled:opacity-40"
+              />
+              <span className="font-mono text-[#43534a]">/ {totalPages}</span>
+              <button
+                type="submit"
+                disabled={loading}
+                className="min-h-11 rounded-md bg-[#024524] px-4 font-bold text-white transition hover:bg-[#063d25] active:translate-y-px disabled:opacity-40"
+              >
+                Pindah
+              </button>
+            </form>
             <button
               type="button"
-              onClick={() => setPage(page + 1)}
+              onClick={() => goToPage(page + 1)}
               disabled={page >= totalPages || loading}
               aria-label="Halaman berikutnya"
               className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#9fb09a] bg-white text-[#14231b] transition hover:border-[#024524] disabled:opacity-40"
