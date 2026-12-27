@@ -120,17 +120,15 @@ export default function ProductCatalog({
 
   return (
     <section id="katalog" className="mx-auto max-w-6xl scroll-mt-28 px-4 py-14 sm:py-16">
-      <div className="grid gap-6 border-b-2 border-[#14231b] pb-7 lg:grid-cols-[1fr_420px] lg:items-end">
-        <div>
-          <h2 className="text-3xl font-extrabold tracking-tight text-[#14231b] sm:text-4xl">
-            Pilih produk di{" "}
-            <span className="font-extrabold tracking-tight text-[#024524]">
-              pa<span className="text-[#83cd11]">(un)</span>tungan
-            </span>
-          </h2>
-        </div>
+      <div className="border-b-2 border-[#14231b] pb-7">
+        <h2 className="text-3xl font-extrabold tracking-tight text-[#14231b] sm:text-4xl">
+          Pilih produk di{" "}
+          <span className="font-extrabold tracking-tight text-[#024524]">
+            pa<span className="text-[#83cd11]">(un)</span>tungan
+          </span>
+        </h2>
 
-        <div>
+        <div className="mt-6 w-full max-w-[420px]">
           <label htmlFor="cari-katalog" className="text-sm font-bold text-[#14231b]">
             Cari nama layanan
           </label>
