@@ -27,7 +27,7 @@ async function CatalogWithQuery({
 }
 
 const receiptRows = [
-  ["Harga di katalog", "per orang"],
+  ["Harga produk di katalog", "per orang"],
   ["Bayar di awal", "DP 20%"],
   ["Sisa pembayaran", "80% saat akun siap"],
   ["Pembayaran", "QRIS"],
