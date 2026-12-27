@@ -37,11 +37,13 @@ export default function HowItWorks() {
               key={step.title}
               className="border border-[#d8d0bd] bg-white p-4 sm:p-6"
             >
-              <span className="font-mono text-lg font-semibold text-[#024524]">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <h3 className="mt-2 text-base font-extrabold text-[#14231b] sm:text-lg">{step.title}</h3>
-              <p className="mt-1 text-sm leading-6 text-[#43534a] sm:leading-7">{step.desc}</p>
+              <div className="flex items-baseline gap-3">
+                <span className="shrink-0 font-mono text-lg font-semibold text-[#024524]">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h3 className="text-base font-extrabold text-[#14231b] sm:text-lg">{step.title}</h3>
+              </div>
+              <p className="mt-2 text-sm leading-6 text-[#43534a] sm:leading-7">{step.desc}</p>
             </li>
           ))}
         </ol>
