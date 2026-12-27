@@ -57,12 +57,15 @@ function simulationGroups(): Group[] {
 
 const cell = "border-b border-dashed border-[#cbd5c0] px-3 py-2.5 align-top";
 
-function GroupPanel({ group, index }: { group: Group; index: number }) {
+function GroupPanel({ group, index, divider }: { group: Group; index: number; divider: boolean }) {
   const list = group.rows;
   const totalPrice = list.reduce((s, r) => s + r.price, 0);
   const totalPaid = list.reduce((s, r) => s + Math.round((r.price * r.dp_percent) / 100), 0);
   return (
-    <article className="w-[min(560px,86vw)] flex-none snap-start border-l-2 border-dashed border-[#9fb09a] pl-5 first:border-l-0 first:pl-0">
+    <article className="relative w-[min(560px,86vw)] flex-none snap-start pl-5 first:pl-0">
+      {divider && (
+        <span aria-hidden="true" className="absolute bottom-0 left-0 top-14 border-l-2 border-dashed border-[#9fb09a]" />
+      )}
       <p className="mb-3 border-b-2 border-[#14231b] pb-3 text-center text-lg font-extrabold tracking-tight text-[#024524]">
         {displayName(group.name, index)}
       </p>
@@ -224,7 +227,7 @@ export default function GroupTable() {
         <div className="mt-8">
           <div className="flex snap-x gap-5 overflow-x-auto pb-3">
             {visible.map((group, i) => (
-              <GroupPanel key={group.id} group={group} index={start + i} />
+              <GroupPanel key={group.id} group={group} index={start + i} divider={i > 0} />
             ))}
           </div>
 
