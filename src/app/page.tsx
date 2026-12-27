@@ -56,7 +56,7 @@ export default function Home({
                 sama-sama.
               </h1>
               <p className="mt-5 max-w-2xl text-base leading-7 text-[#43534a] sm:text-lg">
-                Pilih layanan dari katalog, pesan satu kursi, lalu bayar DP 20% atau langsung lunas lewat QRIS. Kami siapkan akunnya dan mengirim akses setelah pembayaranmu terverifikasi.
+                Pilih produk, pesan akun, bayar DP 20% atau bayar lunas. Nikmati akun kamu.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <a
