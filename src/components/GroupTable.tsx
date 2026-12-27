@@ -117,7 +117,7 @@ export default function GroupTable() {
         </p>
       ) : (
         <div className="mt-8">
-          <p className="mb-3 border-b-2 border-[#14231b] pb-3 text-center text-lg font-extrabold text-[#024524]">{batch ? displayName(batch.name, idx) : ""}</p>
+          <p className="mb-3 border-b-2 border-[#14231b] pb-3 text-center text-lg font-extrabold tracking-tight text-[#024524]">{batch ? displayName(batch.name, idx) : ""}</p>
 
           {rows === null ? (
             <p className="text-[#43534a]" role="status">Memuat pembayaran grup...</p>
@@ -127,10 +127,10 @@ export default function GroupTable() {
             </p>
           ) : (
             <>
-              <div className="overflow-x-auto border border-[#d8d0bd] bg-[#fffdf6]">
-                <table className="w-full min-w-[640px] border-collapse text-sm text-[#14231b]">
+              <div className="overflow-x-auto rounded-md border border-[#9fb09a] bg-white">
+                <table className="w-full min-w-[640px] border-collapse text-[15px] text-[#14231b]">
                   <thead>
-                    <tr className="bg-[#f1ead9] text-left font-mono text-xs uppercase tracking-wide text-[#43534a]">
+                    <tr className="bg-[#024524] text-left text-sm font-extrabold tracking-tight text-white">
                       <th className={cell}>No</th>
                       <th className={cell}>Pelanggan</th>
                       <th className={cell}>DP</th>
@@ -141,28 +141,32 @@ export default function GroupTable() {
                   <tbody>
                     {visible.map((r, i) => (
                       <tr key={start + i}>
-                        <td className={cell}>{start + i + 1}</td>
-                        <td className={cell}>{r.customer}</td>
-                        <td className={cell}>{r.dp_percent >= 100 ? "Lunas" : `DP ${r.dp_percent}%`}</td>
-                        <td className={cell}>{r.product}</td>
-                        <td className={`${cell} text-right`}>
+                        <td className={`${cell} font-mono text-[#68766d]`}>{start + i + 1}</td>
+                        <td className={`${cell} font-semibold`}>{r.customer}</td>
+                        <td className={cell}>
+                          <span className="inline-block whitespace-nowrap rounded-full bg-[#eef5e4] px-2.5 py-1 text-xs font-bold text-[#024524]">
+                            {r.dp_percent >= 100 ? "Lunas" : `DP ${r.dp_percent}%`}
+                          </span>
+                        </td>
+                        <td className={`${cell} font-semibold`}>{r.product}</td>
+                        <td className={`${cell} text-right font-mono font-semibold text-[#024524]`}>
                           {formatRupiah(r.price)}/{r.period === "tahun" ? "tahun" : "bulan"}
                         </td>
                       </tr>
                     ))}
                   </tbody>
-                  <tfoot className="bg-[#eef5e4] font-mono font-semibold text-[#024524]">
+                  <tfoot className="border-t-2 border-[#024524] bg-[#eef5e4] font-bold text-[#024524]">
                     <tr>
                       <td colSpan={4} className={cell}>Total harga produk ({list.length} pesanan)</td>
-                      <td className={`${cell} text-right`}>{formatRupiah(totalPrice)}</td>
+                      <td className={`${cell} text-right font-mono font-extrabold`}>{formatRupiah(totalPrice)}</td>
                     </tr>
                     <tr>
                       <td colSpan={4} className={cell}>Total DP dan pembayaran masuk</td>
-                      <td className={`${cell} text-right`}>{formatRupiah(totalPaid)}</td>
+                      <td className={`${cell} text-right font-mono font-extrabold`}>{formatRupiah(totalPaid)}</td>
                     </tr>
                     <tr>
                       <td colSpan={4} className={cell}>Estimasi tanggal habis pemakaian</td>
-                      <td className={`${cell} text-right`}>
+                      <td className={`${cell} text-right font-mono font-extrabold`}>
                         {batch?.est_end_date
                           ? new Date(batch.est_end_date + "T00:00:00").toLocaleDateString("id-ID", {
                               day: "numeric",
@@ -182,7 +186,7 @@ export default function GroupTable() {
                     onClick={() => setPage(current - 1)}
                     disabled={current === 1}
                     aria-label="Halaman sebelumnya"
-                    className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#9fb09a] bg-white transition hover:border-[#024524] disabled:opacity-40"
+                    className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#9fb09a] bg-white text-[#024524] transition hover:border-[#024524] hover:bg-[#eef5e4] disabled:opacity-40"
                   >
                     <ChevronLeft size={18} aria-hidden="true" />
                   </button>
@@ -193,7 +197,7 @@ export default function GroupTable() {
                     onClick={() => setPage(current + 1)}
                     disabled={current === totalPages}
                     aria-label="Halaman berikutnya"
-                    className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#9fb09a] bg-white transition hover:border-[#024524] disabled:opacity-40"
+                    className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#9fb09a] bg-white text-[#024524] transition hover:border-[#024524] hover:bg-[#eef5e4] disabled:opacity-40"
                   >
                     <ChevronRight size={18} aria-hidden="true" />
                   </button>
@@ -208,18 +212,18 @@ export default function GroupTable() {
                 onClick={() => setIdx(idx - 1)}
                 disabled={idx === 0}
                 aria-label="Grup sebelumnya"
-                className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#9fb09a] bg-white transition hover:border-[#024524] disabled:opacity-40"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#9fb09a] bg-white text-[#024524] transition hover:border-[#024524] hover:bg-[#eef5e4] disabled:opacity-40"
               >
                 <ChevronLeft size={18} aria-hidden="true" />
               </button>
-              <span className="font-mono text-[#43534a]">
+              <span className="font-semibold text-[#43534a]">
                 Grup {idx + 1} dari {n}
               </span>
               <button
                 onClick={() => setIdx(idx + 1)}
                 disabled={idx === n - 1}
                 aria-label="Grup berikutnya"
-                className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#9fb09a] bg-white transition hover:border-[#024524] disabled:opacity-40"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#9fb09a] bg-white text-[#024524] transition hover:border-[#024524] hover:bg-[#eef5e4] disabled:opacity-40"
               >
                 <ChevronRight size={18} aria-hidden="true" />
               </button>
@@ -227,7 +231,7 @@ export default function GroupTable() {
                 value={idx}
                 onChange={(e) => setIdx(Number(e.target.value))}
                 aria-label="Pilih grup"
-                className="min-h-11 rounded-md border border-[#9fb09a] bg-white px-3 py-2 text-[#14231b]"
+                className="min-h-11 rounded-md border border-[#9fb09a] bg-white px-3 py-2 font-bold text-[#024524] outline-none transition hover:border-[#024524] focus:border-[#024524]"
               >
                 {batches.map((b, i) => (
                   <option key={b.id} value={i}>
