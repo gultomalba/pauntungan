@@ -31,7 +31,7 @@ export default function HowItWorks() {
           Pesan produknya, bayar pesanan mu, kami temukan teman patungannya.
         </p>
 
-        <ol className="mt-8 grid grid-cols-2 gap-3 sm:gap-4">
+        <ol className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
           {steps.map((step, index) => (
             <li
               key={step.title}
