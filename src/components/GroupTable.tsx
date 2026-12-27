@@ -117,7 +117,7 @@ export default function GroupTable() {
         </p>
       ) : (
         <div className="mt-8">
-          <p className="mb-3 border-b-2 border-[#14231b] pb-3 text-lg font-extrabold text-[#024524]">{batch ? displayName(batch.name, idx) : ""}</p>
+          <p className="mb-3 border-b-2 border-[#14231b] pb-3 text-center text-lg font-extrabold text-[#024524]">{batch ? displayName(batch.name, idx) : ""}</p>
 
           {rows === null ? (
             <p className="text-[#43534a]" role="status">Memuat pembayaran grup...</p>
