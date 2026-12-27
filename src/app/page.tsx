@@ -52,16 +52,16 @@ export default function Home({
                 </span>{" "}
                 sama-sama.
               </h1>
-              <div className="mt-6 flex flex-wrap items-center gap-4">
+              <div className="mt-6 flex flex-nowrap items-center gap-3 sm:flex-wrap sm:gap-4">
                 <a
                   href="#katalog"
-                  className="inline-flex min-h-12 items-center rounded-md bg-[#024524] px-6 py-3 font-bold text-white transition hover:bg-[#063d25] active:translate-y-px"
+                  className="inline-flex min-h-12 items-center whitespace-nowrap rounded-md bg-[#024524] px-3 py-3 text-sm font-bold text-white transition hover:bg-[#063d25] active:translate-y-px sm:px-6 sm:text-base"
                 >
                   Cari layanan patungan
                 </a>
                 <a
                   href="#cara-kerja"
-                  className="inline-flex min-h-12 items-center border-b-2 border-[#83cd11] px-1 py-3 font-bold text-[#024524] transition hover:border-[#024524]"
+                  className="inline-flex min-h-12 items-center whitespace-nowrap border-b-2 border-[#83cd11] px-1 py-3 text-sm font-bold text-[#024524] transition hover:border-[#024524] sm:text-base"
                 >
                   Baca cara kerjanya
                 </a>

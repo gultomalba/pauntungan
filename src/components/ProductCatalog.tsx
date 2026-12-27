@@ -11,7 +11,10 @@ import {
 } from "@/lib/products";
 import ProductLogo from "@/components/ProductLogo";
 
-const PAGE_SIZE = 12;
+// 3 baris di semua ukuran layar: desktop 4 kolom (12 produk),
+// hape 2 kolom (6 produk)
+const PAGE_SIZE_DESKTOP = 12;
+const PAGE_SIZE_MOBILE = 6;
 
 export default function ProductCatalog({
   initialQuery = "",
@@ -33,6 +36,19 @@ export default function ProductCatalog({
   const [page, setPage] = useState(1);
   const [pageInput, setPageInput] = useState("1");
   const [reloadKey, setReloadKey] = useState(0);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE_DESKTOP);
+
+  // jumlah produk per halaman mengikuti lebar layar
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const apply = () => {
+      setPageSize(mq.matches ? PAGE_SIZE_MOBILE : PAGE_SIZE_DESKTOP);
+      setPage(1);
+    };
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
 
   // kotak nomor halaman mengikuti halaman aktif, termasuk saat
   // pencarian mengembalikan katalog ke halaman pertama
@@ -72,6 +88,7 @@ export default function ProductCatalog({
       skipInitialFetch.current &&
       page === 1 &&
       reloadKey === 0 &&
+      pageSize === PAGE_SIZE_DESKTOP &&
       search === initialQuery.trim()
     ) {
       skipInitialFetch.current = false;
@@ -86,8 +103,8 @@ export default function ProductCatalog({
     (async () => {
       const cached = catalogCache.current.get(search);
       if (cached) {
-        const from = (page - 1) * PAGE_SIZE;
-        setItems(cached.slice(from, from + PAGE_SIZE));
+        const from = (page - 1) * pageSize;
+        setItems(cached.slice(from, from + pageSize));
         setTotal(cached.length);
         setError(null);
         setLoading(false);
@@ -122,17 +139,17 @@ export default function ProductCatalog({
       }
       const sorted = sortCatalogProducts(all);
       catalogCache.current.set(search, sorted);
-      const from = (page - 1) * PAGE_SIZE;
-      setItems(sorted.slice(from, from + PAGE_SIZE));
+      const from = (page - 1) * pageSize;
+      setItems(sorted.slice(from, from + pageSize));
       setTotal(sorted.length);
       setLoading(false);
     })();
     return () => {
       cancelled = true;
     };
-  }, [page, search, reloadKey, initialQuery]);
+  }, [page, pageSize, search, reloadKey, initialQuery]);
 
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   function goToPage(target: number) {
     const next = Math.min(Math.max(1, target), totalPages);
@@ -216,7 +233,7 @@ export default function ProductCatalog({
           className={`mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 ${loading ? "opacity-60" : ""}`}
           aria-busy={loading}
         >
-          {items.map((p) => (
+          {items.slice(0, pageSize).map((p) => (
             <Link
               key={p.id}
               href={`/patungan/${p.slug}`}
