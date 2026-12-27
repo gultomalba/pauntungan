@@ -46,7 +46,7 @@ export default function Home({
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:py-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:py-12">
             <div>
               <p className="text-sm font-bold text-[#024524]">
-                Patungan langganan digital
+                Patungan berbagai produk digital
               </p>
               <h1 className="mt-2 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
                 Langganan Bersama,{" "}
